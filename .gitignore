@@ -1,0 +1,43 @@
+# ---- Data, models, outputs (never commit) ----
+data/
+models/
+outputs/
+runs/
+wandb/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.safetensors
+*.zip
+*.tar.gz
+
+# Generated reports that can be large (keep markdown/csv summaries)
+reports/**/*.png
+reports/errors/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---- Environments / secrets ----
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

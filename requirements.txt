@@ -1,0 +1,7 @@
+# Data step (M1). Install PyTorch separately (see README) before the training milestones.
+pandas>=2.1
+pyyaml>=6.0
+pillow>=10.0
+tqdm>=4.66
+pytest>=8.0
+ruff>=0.5

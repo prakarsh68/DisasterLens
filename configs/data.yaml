@@ -1,0 +1,38 @@
+# DisasterLens data configuration.
+# Paths are relative to the repository root.
+
+raw_root: data/raw/CrisisMMD        # Hugging Face download of QCRI/CrisisMMD
+processed_dir: data/processed       # prepare.py writes per-task CSVs here
+label_map_dir: data/processed/label_maps
+splits: [train, dev, test]          # official CrisisMMD splits (never reshuffle)
+seed: 42
+
+tasks:
+  # Model 1: informative filter
+  informative:
+    source: informative             # folder name under raw_root
+    label_map:                      # raw label -> model label (identity here)
+      informative: informative
+      not_informative: not_informative
+
+  # Model 2A: humanitarian category (8 raw classes merged into 4)
+  humanitarian:
+    source: humanitarian
+    require_informative: true       # keep only images labelled informative in the informative task
+    label_map:
+      affected_individuals: affected_people
+      injured_or_dead_people: affected_people
+      missing_or_found_people: affected_people
+      infrastructure_and_utility_damage: infrastructure_damage
+      vehicle_damage: infrastructure_damage
+      rescue_volunteering_or_donation_effort: rescue_volunteering_donation
+      not_humanitarian: not_humanitarian
+      other_relevant_information: not_humanitarian
+
+  # Model 2B: damage severity
+  damage:
+    source: damage
+    label_map:
+      little_or_no_damage: little_or_no_damage
+      mild_damage: mild_damage
+      severe_damage: severe_damage
