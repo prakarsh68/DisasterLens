@@ -1,7 +1,18 @@
-# Data step (M1). Install PyTorch separately (see README) before the training milestones.
+# Data step (M1a)
 pandas>=2.1
 pyyaml>=6.0
 pillow>=10.0
 tqdm>=4.66
 pytest>=8.0
 ruff>=0.5
+
+# Deep learning (M1b+). Install torch/torchvision FIRST from the PyTorch index for your platform:
+#   CUDA 12.8 (RTX 50xx / Blackwell):  pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#   CPU only:                          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+torch>=2.7,<3
+torchvision>=0.22,<1
+
+# Training / evaluation (M2+)
+timm>=1.0,<2
+scikit-learn>=1.4,<2
+matplotlib>=3.8,<4

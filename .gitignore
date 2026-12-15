@@ -1,9 +1,10 @@
 # ---- Data, models, outputs (never commit) ----
-data/
-models/
-outputs/
-runs/
-wandb/
+# Anchored to repo root so src/disasterlens/{data,models}/ are NOT ignored.
+/data/
+/models/
+/outputs/
+/runs/
+/wandb/
 *.pt
 *.pth
 *.ckpt

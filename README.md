@@ -26,3 +26,24 @@ python -m disasterlens.data.inspect_data     # -> reports/data_profile.md
 python -m disasterlens.data.prepare          # -> data/processed/*.csv + label maps
 pytest
 ```
+
+## M1b: LODO splits
+```powershell
+python -m disasterlens.data.lodo             # -> data/processed/lodo/<task>/<event>.csv + reports/lodo_manifest.md
+```
+
+## M2: train and evaluate (Model 1)
+Install PyTorch first (CUDA 12.8 for RTX 50xx, or CPU):
+```powershell
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+pip install -r requirements.txt
+```
+```powershell
+# smoke test (CPU, ~1 min)
+python -m disasterlens.models.train --config configs/model1_informative.yaml --limit 200 --epochs-override 1 --device cpu
+# full training of one backbone / evaluation of a checkpoint
+python -m disasterlens.models.train --config configs/model1_informative.yaml --backbone resnet50
+python -m disasterlens.models.evaluate --checkpoint models/informative/<run>/best.pt --split test
+# all backbones + reports/backbone_comparison.csv (GPU; see scripts/kaggle_setup.md)
+python scripts/compare_backbones.py --config configs/model1_informative.yaml
+```

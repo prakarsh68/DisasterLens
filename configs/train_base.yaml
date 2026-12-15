@@ -1,0 +1,23 @@
+# Shared training defaults; task configs (model1_*.yaml, model2*_*.yaml) override these.
+seed: 42
+image_root: data/raw/CrisisMMD
+models_dir: models                # checkpoints: <models_dir>/<task>/<run_name>/best.pt
+reports_dir: reports/runs         # run artefacts: <reports_dir>/<run_name>/
+split_col: split                  # LODO runs use lodo_split
+train_split: train
+dev_split: dev
+img_size: 224
+batch_size: 32
+eval_batch_size: 64
+num_workers: 2
+amp: true                         # used on CUDA only
+device: auto
+phase1: {epochs: 2, lr: 1.0e-3}                 # head only, backbone frozen
+phase2: {epochs: 15, lr_backbone: 1.0e-4, lr_head: 1.0e-3, weight_decay: 0.05, warmup_epochs: 1}
+scheduler: cosine                 # or: none
+label_smoothing: 0.1
+class_weighting: inverse_freq     # or: none
+class_weight_cap: 10.0
+weighted_sampler: false
+early_stopping: {metric: dev_macro_f1, patience: 4}
+grad_clip: 1.0

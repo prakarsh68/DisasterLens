@@ -1,0 +1,7 @@
+# Model 1: informative filter. Merged over configs/train_base.yaml.
+task: informative
+csv: data/processed/informative.csv
+label_map: data/processed/label_maps/informative.json
+backbones: [efficientnet_b0, resnet50, vit_small_patch16_224]
+default_backbone: efficientnet_b0
+selection: {metric: dev_macro_f1, constraint: {recall_class: informative, min_value: 0.90}}

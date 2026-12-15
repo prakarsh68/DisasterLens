@@ -36,3 +36,16 @@ tasks:
       little_or_no_damage: little_or_no_damage
       mild_damage: mild_damage
       severe_damage: severe_damage
+
+# Image root that CSV image_path values are relative to. Override with --image-root on Kaggle/Colab,
+# e.g. /kaggle/input/crisismmd/CrisisMMD (see utils/paths.remap_image_path).
+image_root: data/raw/CrisisMMD
+
+# Leave-one-disaster-out splits (python -m disasterlens.data.lodo).
+# One held-out event per disaster type; names verified against reports/data_profile.md.
+lodo:
+  out_dir: data/processed/lodo
+  manifest: reports/lodo_manifest.md
+  holdout_events: [california_wildfires, mexico_earthquake, srilanka_floods, hurricane_maria]
+  min_test_rows: 50              # skip combos whose held-out test set is smaller
+  require_all_classes: true      # skip combos whose test set misses any class
