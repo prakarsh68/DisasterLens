@@ -2,6 +2,7 @@
 task: informative
 csv: data/processed/informative.csv
 label_map: data/processed/label_maps/informative.json
-backbones: [efficientnet_b0, resnet50, vit_small_patch16_224]
+backbones: [efficientnet_b0]               # single backbone by decision (2026-12-15) to save GPU time;
+                                           # add resnet50 / vit_small_patch16_224 to compare
 default_backbone: efficientnet_b0
 selection: {metric: dev_macro_f1, constraint: {recall_class: informative, min_value: 0.90}}

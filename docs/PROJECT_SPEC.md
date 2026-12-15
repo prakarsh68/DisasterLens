@@ -227,7 +227,7 @@ grad_clip: 1.0
 task: informative
 csv: data/processed/informative.csv
 label_map: data/processed/label_maps/informative.json
-backbones: [efficientnet_b0, resnet50, vit_small_patch16_224]
+backbones: [efficientnet_b0]   # decided 2026-12-15: one backbone for Model 1 (was: + resnet50, vit_small_patch16_224)
 default_backbone: efficientnet_b0
 selection: {metric: dev_macro_f1, constraint: {recall_class: informative, min_value: 0.90}}
 ```
@@ -272,7 +272,7 @@ for confirmation (CLAUDE.md rule). First do a smoke run: `--limit 200 --epochs-o
 `requires_grad`; metrics on a toy example; a CPU smoke train on ~24 synthetic images for 1 epoch writes
 `best.pt`, `metrics.json`, `history.csv`; evaluate loads that checkpoint and writes `predictions.csv`.
 
-**Done when:** ☑ smoke run works on CPU ☐ 3 backbones trained (on GPU) ☐ `backbone_comparison.csv` filled
+**Done when:** ☑ smoke run works on CPU ☐ efficientnet_b0 trained (on GPU; single backbone by decision) ☐ `backbone_comparison.csv` filled
 ☐ chosen Model 1 checkpoint recorded in `configs/pipeline.yaml` ☑ tests + ruff ☐ Status updated.
 
 ---
