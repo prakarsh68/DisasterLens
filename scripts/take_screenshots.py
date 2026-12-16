@@ -37,7 +37,7 @@ def open_tab(page: Page, label_start: str) -> None:
 
 
 def run(url: str, images: list[Path], out: Path, blur: bool, channel: str, timeout_s: int) -> None:
-    """Upload -> analyse -> board, review queue, detail with Grad-CAM, export."""
+    """Upload -> analyse -> board, review queue, detail dialog with Grad-CAM, summary."""
     out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(channel=channel, headless=True)
@@ -50,16 +50,20 @@ def run(url: str, images: list[Path], out: Path, blur: bool, channel: str, timeo
             page.wait_for_timeout(800)
         page.locator("input[type=file]").set_input_files([str(i) for i in images])
         page.get_by_role("button", name=f"Analyse {len(images)} image(s)").click()
-        page.get_by_text("uploaded →").wait_for()
+        page.get_by_role("tab").filter(has_text="Triage board").wait_for()
         shot(page, out, "01_triage_board.png")
         open_tab(page, "Review queue")
         shot(page, out, "02_review_queue.png")
-        open_tab(page, "Detail")
-        page.get_by_text("Show Grad-CAM").last.click()
-        page.get_by_text("Grad-CAM: humanitarian").first.wait_for()
+        open_tab(page, "Triage board")
+        page.get_by_role("button", name="Details").first.click()
+        dialog = page.get_by_role("dialog")
+        dialog.get_by_text("Show Grad-CAM").click()
+        dialog.get_by_text("Grad-CAM opacity").wait_for()
         shot(page, out, "03_detail_gradcam.png")
-        open_tab(page, "Export")
-        shot(page, out, "04_export.png")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(800)
+        open_tab(page, "Summary")
+        shot(page, out, "04_summary.png")
         browser.close()
 
 

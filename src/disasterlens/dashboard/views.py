@@ -87,19 +87,6 @@ def results_frame(results: Sequence[dict]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def severity_color(label: str | None, colors: dict[str, str], default: str) -> str:
-    """Colour tag for a severity label (default when there is none)."""
-    return colors.get(label, default) if label else default
-
-
-def priority_color(priority: int, bands: Sequence[Sequence]) -> str:
-    """Badge colour: first band whose lower bound <= priority (bands sorted high to low)."""
-    for lower, color in sorted(bands, key=lambda b: -b[0]):
-        if priority >= lower:
-            return color
-    return bands[-1][1]
-
-
 def pretty(label: str | None) -> str:
     """'infrastructure_damage' -> 'Infrastructure damage'."""
     return label.replace("_", " ").capitalize() if label else "-"

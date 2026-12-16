@@ -22,10 +22,8 @@ from disasterlens.dashboard.views import (
     ensure_face_model,
     filter_results,
     funnel,
-    priority_color,
     results_frame,
     scale_boxes,
-    severity_color,
     thumbnail_bytes,
 )
 from tests.test_pipeline import _pipeline_cfg
@@ -117,16 +115,12 @@ def test_filter_results():
     assert ids(filter_results(RESULTS, min_priority=50)) == ["a", "b"]
 
 
-def test_funnel_frame_and_colors():
+def test_funnel_and_frame():
     f = funnel(RESULTS, ["infrastructure_damage"])
     assert f == {"uploaded": 4, "informative": 3, "severe": 1, "needs_review": 1}
     df = results_frame(RESULTS)
     assert list(df["image_id"]) == ["a", "b", "c", "d"] and pd.isna(df.loc[3, "category"])
     assert {"priority", "severity_score", "p_affected_people"} <= set(df.columns)
-    bands = [[70, "red"], [40, "orange"], [0, "green"]]
-    assert [priority_color(p, bands) for p in (95, 70, 50, 0)] == ["red", "red", "orange", "green"]
-    assert severity_color("severe_damage", {"severe_damage": "red"}, "grey") == "red"
-    assert severity_color(None, {"severe_damage": "red"}, "grey") == "grey"
 
 
 def test_blur_and_thumbnail():

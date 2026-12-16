@@ -4,14 +4,31 @@ timeout_s: {health: 5, batch: 600, predict: 120}
 batch_chunk: 50            # files per /predict/batch call (API limit: api.max_batch_files)
 thumb_px: 320              # longest side of triage-board thumbnails (cached)
 detail_px: 900             # longest side of the detail-view image
-card_columns: 3
 start_command: "uvicorn disasterlens.api.main:app --port 8000"   # shown when the API is down
 
-# Severity colour tags (red = severe, orange = mild, green = little/none); grey when no severity applies.
-severity_colors: {severe_damage: "#d62728", mild_damage: "#ff7f0e", little_or_no_damage: "#2ca02c"}
-no_severity_color: "#7f7f7f"
-# Priority badge colour bands (lower bound -> colour), checked from the top.
-priority_bands: [[70, "#d62728"], [40, "#ff7f0e"], [0, "#2ca02c"]]
+gradcam_opacity: 0.6       # default of the detail view's Grad-CAM opacity slider (0 = photo, 1 = heatmap)
+
+# Light "field report" theme. The four base colours (primary, background, surface, text) are in
+# .streamlit/config.toml, because Streamlit reads them there; every other colour is defined once here.
+# Rule: a colour never carries meaning alone; each status is always shown with its text label.
+theme:
+  border: "#E4E0D6"
+  muted: "#5F6B76"
+  # Row status -> colour (4px left border of the triage row), pill background, pill text, label.
+  status:
+    severe_damage:       {color: "#DC2626", bg: "#FEE2E2", text: "#991B1B", label: "Severe damage"}
+    mild_damage:         {color: "#D97706", bg: "#FEF3C7", text: "#92400E", label: "Mild damage"}
+    little_or_no_damage: {color: "#16A34A", bg: "#DCFCE7", text: "#166534", label: "Little or no damage"}
+    needs_review:        {color: "#7C3AED", bg: "#EDE9FE", text: "#5B21B6", label: "Needs review"}
+    filtered_out:        {color: "#94A3B8", bg: "#F1F5F9", text: "#475569", label: "Filtered out"}
+    # Informative images whose category has no damage rating: neutral border, no pill.
+    no_severity:         {color: "#E4E0D6", bg: "#FFFFFF", text: "#5F6B76", label: "No damage rating"}
+  category_icons:
+    affected_people: "🧑‍🤝‍🧑"
+    infrastructure_damage: "🏚️"
+    rescue_volunteering_donation: "🚑"
+    not_humanitarian: "📰"
+  filtered_icon: "🚫"
 
 # "Blur faces" privacy option, applied in the dashboard before display. Detector: OpenCV YuNet
 # (small CNN, much more accurate than the Haar cascade in the spec; see PROJECT_SPEC M6 outcome).

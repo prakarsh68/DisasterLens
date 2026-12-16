@@ -1,0 +1,9 @@
+# Light "field report" theme for the DisasterLens dashboard (app/streamlit_app.py).
+# These four base colours are read back in the app with st.get_option(); the remaining
+# dashboard colours (border, muted text, status pills) live in configs/dashboard.yaml -> theme.
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#F7F5F0"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1F2328"

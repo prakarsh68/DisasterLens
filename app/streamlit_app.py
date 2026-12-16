@@ -1,20 +1,33 @@
-"""DisasterLens triage dashboard (M6).
+"""DisasterLens triage dashboard (M6), light "field report" theme.
 
     streamlit run app/streamlit_app.py
 
 Talks to the FastAPI backend over HTTP (env API_URL, default from configs/dashboard.yaml).
 Start the API first: uvicorn disasterlens.api.main:app --port 8000
+Base colours: .streamlit/config.toml; all other colours: configs/dashboard.yaml -> theme.
 """
 
 from __future__ import annotations
 
+import html
 import os
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 from disasterlens.dashboard.client import ApiClient, ApiError, unique_names
+from disasterlens.dashboard.theme import (
+    bar,
+    blend_overlay,
+    count_bars,
+    kpi_strip,
+    pill,
+    priority_block,
+    prob_bars,
+    row_key,
+    row_status,
+    theme_css,
+)
 from disasterlens.dashboard.views import (
     blur_boxes,
     decode_b64_png,
@@ -22,13 +35,11 @@ from disasterlens.dashboard.views import (
     filter_results,
     fit,
     funnel,
+    is_informative,
     open_image,
     pretty,
-    priority_color,
     results_frame,
     scale_boxes,
-    severity_color,
-    severity_label,
     thumbnail_bytes,
 )
 from disasterlens.utils.config import load_yaml
@@ -36,7 +47,22 @@ from disasterlens.utils.config import load_yaml
 CFG = load_yaml(os.environ.get("DASHBOARD_CONFIG", "configs/dashboard.yaml"))
 API_URL = os.environ.get("API_URL", CFG["api_url"])
 
+# Colours, defined once: base from .streamlit/config.toml, the rest from configs/dashboard.yaml.
+THEME = CFG["theme"]
+STATUS = THEME["status"]
+ICONS = THEME["category_icons"]
+BASE = {"primary": st.get_option("theme.primaryColor"),
+        "background": st.get_option("theme.backgroundColor"),
+        "surface": st.get_option("theme.secondaryBackgroundColor"),
+        "text": st.get_option("theme.textColor")}
+CAM_NAMES = {"humanitarian": "Category (Model 2A)", "severity": "Damage severity (Model 2B)"}
+
 st.set_page_config(page_title="DisasterLens", page_icon="🛰️", layout="wide")
+
+
+def html_md(markup: str, where=st) -> None:
+    """Render trusted HTML built by disasterlens.dashboard.theme."""
+    where.markdown(markup, unsafe_allow_html=True)
 
 
 # ----------------------------------------------------------------------------- cached helpers
@@ -66,12 +92,6 @@ def shown(img, data: bytes, blur: bool):
         return img
     orig = open_image(data)
     return blur_boxes(img, scale_boxes(face_boxes(data), orig.size, img.size), CFG["face_blur"])
-
-
-def badge(text: str, color: str) -> str:
-    """Small coloured HTML pill."""
-    return (f"<span style='background:{color};color:white;padding:2px 8px;border-radius:10px;"
-            f"font-size:0.85em;font-weight:600'>{text}</span>")
 
 
 # ----------------------------------------------------------------------------- state
@@ -111,113 +131,127 @@ def sidebar(health: dict, pcfg: dict) -> dict:
     sevs = sb.multiselect("Severity (damage images)", list(pcfg["severity_value"]), format_func=pretty,
                           placeholder="All severities")
     min_p = sb.slider("Minimum priority", 0, 100, 0)
-    show_non = sb.checkbox("Show non-informative images", value=True)
     sb.header("Privacy")
     blur = sb.checkbox("Blur faces", value=False, help="OpenCV face detection, applied in the dashboard")
-    return {"categories": cats, "severities": sevs, "min_priority": min_p,
-            "show_non_informative": show_non, "blur": blur}
+    return {"categories": cats, "severities": sevs, "min_priority": min_p, "blur": blur}
 
 
-def summary_bar(results: list[dict], summary: dict, sev_cats: list[str]) -> None:
-    """Funnel metrics and category / severity counts."""
-    f = funnel(results, sev_cats)
-    st.markdown(f"#### {f['uploaded']} uploaded → {f['informative']} informative → {f['severe']} severe")
-    c = st.columns(4)
-    c[0].metric("Uploaded", f["uploaded"])
-    c[1].metric("Informative", f["informative"])
-    c[2].metric("Severe damage", f["severe"])
-    c[3].metric("Needs review", f["needs_review"])
-    left, right = st.columns(2)
-    if summary["by_category"]:
-        left.caption("By category")
-        left.bar_chart(pd.Series({pretty(k): v for k, v in summary["by_category"].items()}),
-                       horizontal=True)
-    if summary["by_severity"]:
-        right.caption("By severity (infrastructure damage)")
-        right.bar_chart(pd.Series({pretty(k): v for k, v in summary["by_severity"].items()}),
-                        horizontal=True)
+def header(n_results: int, device: str) -> None:
+    """Report-style title line."""
+    sub = f"Field triage report · {n_results} image(s) analysed · models on {device}"
+    html_md(f'<div class="dl-header"><div class="dl-title">DisasterLens</div>'
+            f'<div class="dl-sub">{html.escape(sub)}</div></div>')
 
 
-def card(r: dict, sev_cats: list[str], blur: bool, key: str) -> None:
-    """One triage card: thumbnail, priority badge, severity tag, category and confidences."""
+def triage_row(r: dict, sev_cats: list[str], blur: bool, tab: str, index: int) -> None:
+    """One row: priority, thumbnail, category + confidence, status pills, details button."""
     name, data = st.session_state.files[r["image_id"]]
-    with st.container(border=True):
-        st.image(thumb(data, int(CFG["thumb_px"]), blur), width="stretch")
-        sev = severity_label(r, sev_cats)
-        tags = badge(f"P {r['priority']}", priority_color(r["priority"], CFG["priority_bands"]))
-        if sev:
-            tags += " " + badge(pretty(sev), severity_color(sev, CFG["severity_colors"],
-                                                             CFG["no_severity_color"]))
-        if r["needs_review"]:
-            tags += " " + badge("review", "#6f42c1")
-        st.markdown(tags, unsafe_allow_html=True)
-        if r["humanitarian"]:
-            st.markdown(f"**{pretty(r['humanitarian']['label'])}** "
-                        f"({r['humanitarian']['confidence']:.0%})")
-            st.caption(f"informative {r['informative']['confidence']:.0%}"
-                       + (f" · severity {r['severity']['confidence']:.0%}" if sev else ""))
+    status = row_status(r, sev_cats)
+    with st.container(key=row_key(status, tab, index)):
+        c = st.columns([0.8, 1.3, 3.6, 1.9], vertical_alignment="center")
+        html_md(priority_block(r["priority"]), c[0])
+        c[1].image(thumb(data, int(CFG["thumb_px"]), blur), width="stretch")
+        if is_informative(r):
+            hum = r["humanitarian"]
+            text = (f'<div class="dl-cat">{ICONS.get(hum["label"], "")} {html.escape(pretty(hum["label"]))}</div>'
+                    + bar(hum["confidence"], "Category confidence"))
+            if status != "no_severity":  # a damage image: show 2B's confidence too
+                text += bar(r["severity"]["confidence"], "Severity confidence")
         else:
-            st.caption(f"not informative ({r['informative']['confidence']:.0%})")
-        st.caption(name)
-        if st.button("Details", key=f"det_{key}_{r['image_id']}"):
-            detail_dialog(r["image_id"])
+            text = (f'<div class="dl-cat">{THEME["filtered_icon"]} Not informative</div>'
+                    + bar(r["informative"]["confidence"], "Model 1 confidence (not informative)"))
+        html_md(text + f'<div class="dl-muted">{html.escape(name)}</div>', c[2])
+        pills = "" if status == "no_severity" else pill(status, STATUS)
+        if r["needs_review"]:
+            pills += pill("needs_review", STATUS)
+        with c[3]:
+            if pills:
+                html_md(pills)
+            if st.button("Details", key=f"det_{tab}_{index}"):
+                detail_dialog(r["image_id"])
 
 
-def grid(results: list[dict], sev_cats: list[str], blur: bool, key: str) -> None:
-    """Cards in `card_columns` columns, in the given (priority) order."""
-    n = int(CFG.get("card_columns", 3))
-    for i in range(0, len(results), n):
-        cols = st.columns(n)
-        for col, r in zip(cols, results[i:i + n], strict=False):
-            with col:
-                card(r, sev_cats, blur, key)
+def triage_list(results: list[dict], sev_cats: list[str], blur: bool, tab: str, empty: str) -> None:
+    """Rows in the given (priority) order, or a message when there are none."""
+    if not results:
+        st.write(empty)
+    for i, r in enumerate(results):
+        triage_row(r, sev_cats, blur, tab, i)
 
 
-def prob_bars(probs: dict[str, float]) -> None:
-    """Class probabilities as labelled progress bars, highest first."""
-    for k, v in sorted(probs.items(), key=lambda kv: -kv[1]):
-        st.progress(float(v), text=f"{pretty(k)}: {v:.1%}")
+def summary_tab(results: list[dict], summary: dict, severity_order: list[str]) -> None:
+    """Counts by category / severity (labelled bars), the full results table and CSV export."""
+    left, right = st.columns(2, gap="large")
+    if summary["by_category"]:
+        left.subheader("Images by category")
+        html_md(count_bars(summary["by_category"]), left)
+    if summary["by_severity"]:
+        right.subheader("Infrastructure damage by severity")
+        html_md(count_bars(summary["by_severity"], severity_order), right)
+    df = results_frame(results)
+    st.subheader("All results")
+    st.dataframe(df, width="stretch", hide_index=True)
+    st.download_button("Download results (CSV)", df.to_csv(index=False).encode("utf-8"),
+                       file_name="disasterlens_results.csv", mime="text/csv")
+
+
+def gradcam_view(r: dict, name: str, data: bytes, photo, client: ApiClient, blur: bool, key: str):
+    """Photo, or (when toggled on) the photo blended with a Grad-CAM overlay at a chosen opacity."""
+    image_id = r["image_id"]
+    if not (r["humanitarian"] and st.toggle("Show Grad-CAM", key=f"cam_{key}_{image_id}")):
+        return photo
+    if image_id not in st.session_state.cams:
+        with st.spinner("Computing Grad-CAM..."):
+            try:
+                st.session_state.cams[image_id] = client.predict(name, data, gradcam=True)["gradcam"] or {}
+            except ApiError as e:
+                st.error(str(e))
+                return photo
+    cams = st.session_state.cams[image_id]
+    if not cams:
+        st.caption("No Grad-CAM available for this image.")
+        return photo
+    heads = list(cams)
+    head = heads[0] if len(heads) == 1 else st.radio(
+        "Explain", heads, horizontal=True, format_func=lambda h: CAM_NAMES.get(h, pretty(h)),
+        key=f"head_{key}_{image_id}")
+    opacity = st.slider("Grad-CAM opacity", 0.0, 1.0, float(CFG.get("gradcam_opacity", 0.6)), 0.05,
+                        key=f"op_{key}_{image_id}", help="0 = photo only, 1 = heatmap overlay only")
+    return blend_overlay(photo, decode_b64_png(cams[head]), opacity)
 
 
 def render_detail(image_id: str, client: ApiClient, blur: bool, key: str) -> None:
-    """Large image, probabilities and an on-demand Grad-CAM toggle."""
+    """Large image with Grad-CAM controls on the left; priority, status and probabilities on the right."""
     r = next(x for x in st.session_state.results if x["image_id"] == image_id)
     name, data = st.session_state.files[image_id]
-    img = fit(open_image(data), int(CFG["detail_px"]))
+    photo = fit(open_image(data), int(CFG["detail_px"]))
+    sev_cats = st.session_state.get("sev_cats", [])
     left, right = st.columns([3, 2])
-    left.image(shown(img, data, blur), caption=name, width="stretch")
+    with left:
+        img = gradcam_view(r, name, data, photo, client, blur, key)
+        st.image(shown(img, data, blur), caption=name, width="stretch")
     with right:
-        st.markdown(badge(f"Priority {r['priority']}", priority_color(r["priority"], CFG["priority_bands"])),
-                    unsafe_allow_html=True)
-        st.write(f"Informative: **{pretty(r['informative']['label'])}** "
-                 f"({r['informative']['confidence']:.1%})")
+        status = row_status(r, sev_cats)
+        pills = "" if status == "no_severity" else pill(status, STATUS)
         if r["needs_review"]:
-            st.warning("Flagged for human review (low confidence).")
+            pills += pill("needs_review", STATUS)
+        html_md(priority_block(r["priority"]) + f"<div style='text-align:center'>{pills}</div>")
+        st.subheader("Informative (Model 1)")
+        html_md(bar(r["informative"]["confidence"], pretty(r["informative"]["label"]), strong=True))
+        if r["needs_review"]:
+            st.caption("Flagged for human review: at least one model is below its confidence threshold.")
         if r["humanitarian"]:
-            st.subheader("Category")
-            prob_bars(r["humanitarian"]["probs"])
+            st.subheader("Category (Model 2A)")
+            html_md(prob_bars(r["humanitarian"]["probs"]))
         if r["severity"]:
-            st.subheader("Damage severity")
-            prob_bars(r["severity"]["probs"])
+            st.subheader("Damage severity (Model 2B)")
+            html_md(prob_bars(r["severity"]["probs"]))
             st.caption(f"Severity score {r['severity']['score']:.2f} (0 = none, 1 = severe)")
-    if r["humanitarian"] and st.toggle("Show Grad-CAM", key=f"cam_{key}_{image_id}"):
-        if image_id not in st.session_state.cams:
-            with st.spinner("Computing Grad-CAM..."):
-                try:
-                    st.session_state.cams[image_id] = client.predict(name, data, gradcam=True)["gradcam"]
-                except ApiError as e:
-                    st.error(str(e))
-                    return
-        cams = st.session_state.cams[image_id] or {}
-        cols = st.columns(max(1, len(cams)))
-        for col, (head, b64) in zip(cols, cams.items(), strict=False):
-            overlay = decode_b64_png(b64)
-            col.image(shown(overlay, data, blur), caption=f"Grad-CAM: {head}", width="stretch")
 
 
 @st.dialog("Image detail", width="large")
 def detail_dialog(image_id: str) -> None:
-    """Detail view as a modal (opened from a card)."""
+    """Detail view as a modal (opened from a row)."""
     render_detail(image_id, get_client(API_URL), st.session_state.get("blur_faces", False), "dlg")
 
 
@@ -235,7 +269,8 @@ def api_down(err: Exception) -> None:
 
 
 def main() -> None:
-    """Page layout: upload, summary, triage board, review queue, detail, export."""
+    """Page layout: header, upload, KPI strip, then tabs (board, review, filtered out, summary)."""
+    html_md(theme_css(BASE, THEME))
     init_state()
     client = get_client(API_URL)
     try:
@@ -245,53 +280,41 @@ def main() -> None:
         return
     f = sidebar(health, pcfg)
     st.session_state.blur_faces = f["blur"]
-    sev_cats = list(pcfg["severity_categories"])
+    sev_cats = st.session_state.sev_cats = list(pcfg["severity_categories"])
 
-    st.title("Disaster image triage")
+    results = st.session_state.results
+    header(len(results), health["device"])
     uploads = st.file_uploader("Drop disaster images here", accept_multiple_files=True,
                                type=["jpg", "jpeg", "png", "webp", "bmp", "gif"])
     if uploads and st.button(f"Analyse {len(uploads)} image(s)", type="primary"):
         try:
             analyse(uploads, client)
+            st.rerun()
         except ApiError as e:
             st.error(str(e))
-
-    results = st.session_state.results
     if not results:
         st.info("Upload images and press Analyse. Results are ranked by priority (0-100).")
         return
-    summary_bar(results, st.session_state.summary, sev_cats)
-    view = filter_results(results, f["categories"], f["severities"], f["min_priority"],
-                          f["show_non_informative"], sev_cats)
-    informative = [r for r in view if r["humanitarian"]]
-    others = [r for r in view if not r["humanitarian"]]
-    review = [r for r in results if r["needs_review"]]
 
-    board, queue, detail, export = st.tabs(
-        [f"Triage board ({len(informative)})", f"Review queue ({len(review)})", "Detail", "Export"])
-    with board:
-        if not informative:
-            st.write("No informative images match the filters.")
-        grid(informative, sev_cats, f["blur"], "board")
-        if others:
-            with st.expander(f"Not informative ({len(others)})"):
-                grid(others, sev_cats, f["blur"], "other")
-    with queue:
-        st.caption("Low-confidence results that a person should check before acting on them.")
-        if review:
-            grid(review, sev_cats, f["blur"], "queue")
-        else:
-            st.write("Nothing to review.")
-    with detail:
-        ids = [r["image_id"] for r in results]
-        chosen = st.selectbox("Image", ids, format_func=lambda i: st.session_state.files[i][0])
-        if chosen:
-            render_detail(chosen, client, f["blur"], "tab")
-    with export:
-        df = results_frame(results)
-        st.dataframe(df, width="stretch", hide_index=True)
-        st.download_button("Download results (CSV)", df.to_csv(index=False).encode("utf-8"),
-                           file_name="disasterlens_results.csv", mime="text/csv")
+    html_md(kpi_strip(funnel(results, sev_cats), STATUS, BASE["primary"]))
+    board = filter_results(results, f["categories"], f["severities"], f["min_priority"],
+                           show_non_informative=False, severity_categories=sev_cats)
+    review = [r for r in results if r["needs_review"]]
+    filtered = [r for r in results if not is_informative(r)]
+    tabs = st.tabs([f"Triage board ({len(board)})", f"Review queue ({len(review)})",
+                    f"Filtered out ({len(filtered)})", "Summary"])
+    with tabs[0]:
+        triage_list(board, sev_cats, f["blur"], "board", "No informative images match the filters.")
+    with tabs[1]:
+        st.caption("Low-confidence results that a person should check before acting on them "
+                   "(sidebar filters do not apply here, so nothing is hidden from review).")
+        triage_list(review, sev_cats, f["blur"], "queue", "Nothing to review.")
+    with tabs[2]:
+        st.caption("Images Model 1 judged not informative. They get priority 0; check here for misses.")
+        triage_list(filtered, sev_cats, f["blur"], "filtered", "No images were filtered out.")
+    with tabs[3]:
+        severity_order = sorted(pcfg["severity_value"], key=lambda k: -pcfg["severity_value"][k])
+        summary_tab(results, st.session_state.summary, severity_order)
 
 
 if __name__ == "__main__":
