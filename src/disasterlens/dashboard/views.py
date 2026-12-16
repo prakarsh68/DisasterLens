@@ -70,6 +70,11 @@ def funnel(results: Sequence[dict], severity_categories: Iterable[str],
             "needs_review": sum(bool(r.get("needs_review")) for r in results)}
 
 
+def visible_rows(total: int, shown: int | None, page: int) -> int:
+    """Rows a paged list shows: `shown` if the user expanded it, else one page; never more than `total`."""
+    return max(0, min(shown if shown is not None else page, total))
+
+
 def results_frame(results: Sequence[dict]) -> pd.DataFrame:
     """Flat table (one row per image, no Grad-CAM) for display and CSV export."""
     rows = []
@@ -199,16 +204,53 @@ def blur_boxes(img: Image.Image, boxes: Sequence[Box], cfg: dict) -> Image.Image
 
 def to_png_bytes(img: Image.Image) -> bytes:
     """PNG-encode a PIL image."""
+    return to_image_bytes(img, "PNG")
+
+
+def to_image_bytes(img: Image.Image, fmt: str = "PNG", quality: int = 85) -> bytes:
+    """Encode a PIL image as PNG or JPEG (JPEG drops alpha; `quality` applies to JPEG only)."""
     buf = io.BytesIO()
-    img.save(buf, format="PNG")
+    if fmt.upper() in ("JPEG", "JPG"):
+        img.convert("RGB").save(buf, format="JPEG", quality=int(quality))
+    else:
+        img.save(buf, format=fmt.upper())
     return buf.getvalue()
 
 
-def thumbnail_bytes(data: bytes, max_px: int, blur: bool, face_cfg: dict) -> bytes:
-    """Thumbnail PNG of uploaded bytes, faces blurred when `blur` (detected on the full image)."""
+def data_uri(data: bytes, mime: str) -> str:
+    """Inline `data:` URI for an <img> tag."""
+    return f"data:{mime};base64," + base64.b64encode(data).decode("ascii")
+
+
+def thumbnail_bytes(data: bytes, max_px: int, blur: bool, face_cfg: dict, fmt: str = "PNG",
+                    quality: int = 85) -> bytes:
+    """Thumbnail of uploaded bytes (PNG or JPEG), faces blurred when `blur` (detected on the full image)."""
     img = open_image(data)
     small = fit(img, max_px)
     if blur:
         small = blur_boxes(small, scale_boxes(detect_faces(img, face_cfg), img.size, small.size),
                            face_cfg)
-    return to_png_bytes(small)
+    return to_image_bytes(small, fmt, quality)
+
+
+def priority_band(priority: float, bands: Sequence[dict]) -> int:
+    """Index of the first band (checked top down) whose `min` the priority reaches.
+    The last band catches everything; bands must be ordered by descending `min`."""
+    for i, b in enumerate(bands):
+        if priority >= float(b["min"]):
+            return i
+    return len(bands) - 1
+
+
+def group_by_band(results: Sequence[dict], bands: Sequence[dict]) -> list[tuple[int, list[dict]]]:
+    """Results split into priority bands, in band order, keeping input order; empty bands left out."""
+    groups: dict[int, list[dict]] = {}
+    for r in results:
+        groups.setdefault(priority_band(r["priority"], bands), []).append(r)
+    return [(i, groups[i]) for i in sorted(groups)]
+
+
+def band_range(bands: Sequence[dict], i: int, top: int = 100) -> tuple[int, int]:
+    """Inclusive priority range of band `i` (upper end = next band's min - 1, or `top`)."""
+    hi = top if i == 0 else int(bands[i - 1]["min"]) - 1
+    return int(bands[i]["min"]), hi

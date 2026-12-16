@@ -4,6 +4,15 @@ timeout_s: {health: 5, batch: 600, predict: 120}
 batch_chunk: 50            # files per /predict/batch call (API limit: api.max_batch_files)
 thumb_px: 320              # longest side of triage-board thumbnails (cached)
 detail_px: 900             # longest side of the detail-view image
+board_page_size: 12        # triage board cards shown at first and added per "Show more"
+card_columns: 3            # cards per row in the triage grids
+card_jpeg_quality: 85      # card photos are sent to the browser as JPEG data URIs
+# Triage board groups, checked from the top (lower bound inclusive). The first band is "critical"
+# (its cards glow and say so). accent: a theme status key (its colour) or "primary".
+priority_bands:
+  - {min: 70, label: "Critical", accent: severe_damage}
+  - {min: 40, label: "High", accent: mild_damage}
+  - {min: 0, label: "Routine", accent: primary}
 start_command: "uvicorn disasterlens.api.main:app --port 8000"   # shown when the API is down
 
 gradcam_opacity: 0.6       # default of the detail view's Grad-CAM opacity slider (0 = photo, 1 = heatmap)
@@ -29,6 +38,31 @@ theme:
     rescue_volunteering_donation: "🚑"
     not_humanitarian: "📰"
   filtered_icon: "🚫"
+  # Header band: teal gradient with white text (contrast 5.4:1); accent = the logo ring.
+  hero: {from: "#0F766E", to: "#134E4A", text: "#FFFFFF", accent: "#5EEAD4"}
+  # Motion (all switched off when the OS asks for reduced motion).
+  motion: {enter_ms: 450, stagger_ms: 45, stagger_steps: 16, count_ms: 1100}
+  # Web fonts; the browser falls back to system fonts when offline.
+  fonts_url: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap"
+  font_text: "Inter"
+  font_mono: "JetBrains Mono"
+  # Floating background dots (decorative, behind all content, static when reduced motion is on).
+  particles: {count: 30, min_px: 3, max_px: 9, min_s: 14, max_s: 30, drift_px: 60,
+              opacity: [0.15, 0.4], seed: 7}
+  # Dark mode (toggle): purple surfaces with gold accents; merged over the light values above
+  # (labels are inherited). Mild damage is orange here so it never reads as the gold accent.
+  dark:
+    base: {primary: "#F5C451", background: "#120D1F", surface: "#1C1530", text: "#EDE7F6"}
+    border: "#2F2547"
+    muted: "#A89BC2"
+    hero: {from: "#5B21B6", to: "#1E1033", text: "#FFFFFF", accent: "#F5C451"}
+    status:
+      severe_damage:       {color: "#EF4444", bg: "#3A1420", text: "#FCA5A5"}
+      mild_damage:         {color: "#FB923C", bg: "#3A1E0B", text: "#FDBA74"}
+      little_or_no_damage: {color: "#22C55E", bg: "#0F2E1B", text: "#86EFAC"}
+      needs_review:        {color: "#C084FC", bg: "#2E1A4A", text: "#E9D5FF"}
+      filtered_out:        {color: "#6B6485", bg: "#221A35", text: "#CFC7E3"}
+      no_severity:         {color: "#2F2547", bg: "#1C1530", text: "#A89BC2"}
 
 # "Blur faces" privacy option, applied in the dashboard before display. Detector: OpenCV YuNet
 # (small CNN, much more accurate than the Haar cascade in the spec; see PROJECT_SPEC M6 outcome).
@@ -48,3 +82,25 @@ face_blur:
   min_size_frac: 0.03      # smallest face side as a fraction of the shorter image side (haar)
   pad_frac: 0.15           # grow each box by this fraction before blurring
   blur_radius_frac: 0.25   # Gaussian radius as a fraction of the box size
+
+# Landing page (shown until images are analysed). The demo button appears only when demo_dir exists
+# (outputs/ is not committed).
+landing:
+  demo_dir: outputs/demo_images
+  headline: "Find the images that matter first."
+  lead: >-
+    DisasterLens screens social-media photos from a disaster, sorts them by humanitarian need and
+    damage severity, and ranks them by priority, with heatmaps that show what each model looked at.
+  steps:
+    - {icon: "🔎", title: "Filter", text: "Model 1 drops images with no disaster information."}
+    - {icon: "🧭", title: "Categorise", text: "Model 2A: affected people, damage, rescue and donations, or other."}
+    - {icon: "🏚️", title: "Rate damage", text: "Model 2B: little or none, mild or severe."}
+    - {icon: "🚨", title: "Prioritise", text: "A 0–100 score ranks the queue; unsure results go to review."}
+  features:
+    - {icon: "🔥", title: "Grad-CAM heatmaps", text: "See which part of the photo drove each decision, with an opacity slider."}
+    - {icon: "🧑‍⚖️", title: "Human review queue", text: "Low-confidence results are flagged instead of silently trusted."}
+    - {icon: "🙈", title: "Face blurring", text: "Optional on-screen face blur before photos are shown or exported."}
+    - {icon: "📄", title: "CSV export", text: "Every score and probability, ready for a spreadsheet or GIS."}
+  footnote: >-
+    Research prototype trained on CrisisMMD (7 disasters, 2017). Scores drop on unseen disasters,
+    especially damage severity, so every decision stays with a person. See docs/MODEL_CARD.md.

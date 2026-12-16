@@ -17,14 +17,19 @@ from fastapi.testclient import TestClient
 from disasterlens.api.main import create_app
 from disasterlens.dashboard.client import ApiClient, ApiError, merge_summaries, unique_names
 from disasterlens.dashboard.views import (
+    band_range,
     blur_boxes,
+    data_uri,
     detect_faces,
     ensure_face_model,
     filter_results,
     funnel,
+    group_by_band,
+    priority_band,
     results_frame,
     scale_boxes,
     thumbnail_bytes,
+    visible_rows,
 )
 from tests.test_pipeline import _pipeline_cfg
 
@@ -133,6 +138,9 @@ def test_blur_and_thumbnail():
     assert scale_boxes([(10, 20, 30, 40)], (200, 100), (100, 50)) == [(5, 10, 15, 20)]
     t = Image.open(io.BytesIO(thumbnail_bytes(_png(size=(800, 400)), 320, True, FACE_CFG)))
     assert t.size == (320, 160)
+    jpg = thumbnail_bytes(_png(size=(800, 400)), 320, False, FACE_CFG, "JPEG", 80)
+    assert jpg[:3] == b"\xff\xd8\xff" and Image.open(io.BytesIO(jpg)).size == (320, 160)
+    assert data_uri(b"ab", "image/jpeg") == "data:image/jpeg;base64,YWI="
 
 
 def test_streamlit_page_shows_api_down(monkeypatch):
@@ -174,3 +182,23 @@ def test_yunet_no_faces_on_flat_image():
     cfg = {"detector": "yunet", "model_path": str(YUNET), "model_url": "unused",
            "score_threshold": 0.6, "nms_threshold": 0.3, "max_input_px": 640}
     assert detect_faces(Image.new("RGB", (900, 500), (90, 140, 60)), cfg) == []
+
+
+def test_visible_rows_paging():
+    assert visible_rows(23, None, 10) == 10      # first page
+    assert visible_rows(23, 20, 10) == 20        # after one "Show more"
+    assert visible_rows(23, 30, 10) == 23        # never past the end
+    assert visible_rows(4, None, 10) == 4 and visible_rows(0, None, 10) == 0
+
+
+BANDS = [{"min": 70, "label": "Critical"}, {"min": 40, "label": "High"}, {"min": 0, "label": "Routine"}]
+
+
+def test_priority_bands():
+    assert [priority_band(p, BANDS) for p in (100, 70, 69.9, 40, 39, 0)] == [0, 0, 1, 1, 2, 2]
+    assert priority_band(-5, BANDS) == 2  # below every min: the last band
+    rows = [{"id": i, "priority": p} for i, p in enumerate([95, 30, 72, 10, 50])]
+    groups = group_by_band(rows, BANDS)
+    assert [(i, [r["id"] for r in g]) for i, g in groups] == [(0, [0, 2]), (1, [4]), (2, [1, 3])]
+    assert group_by_band(rows[:1], BANDS) == [(0, rows[:1])]  # empty bands are left out
+    assert [band_range(BANDS, i) for i in range(3)] == [(70, 100), (40, 69), (0, 39)]

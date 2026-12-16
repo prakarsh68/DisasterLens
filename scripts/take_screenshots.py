@@ -37,7 +37,7 @@ def open_tab(page: Page, label_start: str) -> None:
 
 
 def run(url: str, images: list[Path], out: Path, blur: bool, channel: str, timeout_s: int) -> None:
-    """Upload -> analyse -> board, review queue, detail dialog with Grad-CAM, summary."""
+    """Landing (light + dark) -> upload -> analyse -> board, review queue, detail with Grad-CAM, summary."""
     out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch(channel=channel, headless=True)
@@ -45,12 +45,18 @@ def run(url: str, images: list[Path], out: Path, blur: bool, channel: str, timeo
         page.set_default_timeout(timeout_s * 1000)
         page.goto(url)
         page.get_by_text("Drop disaster images here").wait_for()
-        if blur:
-            page.get_by_text("Blur faces").click()
-            page.wait_for_timeout(800)
+        shot(page, out, "00_landing.png")
+        page.get_by_text("Dark mode").click()
+        page.wait_for_timeout(2500)  # let the re-run finish (Streamlit dims the page while it runs)
+        shot(page, out, "00_landing_dark.png")
+        page.get_by_text("Dark mode").click()
+        page.wait_for_timeout(800)
         page.locator("input[type=file]").set_input_files([str(i) for i in images])
         page.get_by_role("button", name=f"Analyse {len(images)} image(s)").click()
         page.get_by_role("tab").filter(has_text="Triage board").wait_for()
+        if blur:  # the toggle lives in the results top bar
+            page.get_by_text("Blur faces").click()
+            page.wait_for_timeout(800)
         shot(page, out, "01_triage_board.png")
         open_tab(page, "Review queue")
         shot(page, out, "02_review_queue.png")
