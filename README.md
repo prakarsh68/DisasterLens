@@ -117,6 +117,32 @@ streamlit run app/streamlit_app.py
 
 The API returns 415 for files that are not images, and 413 for files over 10 MB or batches over 50 files. Upload limits and CORS settings are in the `api:` block of `configs/pipeline.yaml`; dashboard settings are in `configs/dashboard.yaml`. The dashboard's **Blur faces** option uses OpenCV YuNet; its 227 KB model is downloaded to `models/face/` on first use and checked against a SHA-256 hash.
 
+## Deploy
+
+**Streamlit Community Cloud (free).** The dashboard runs the models in its own process; no API server is needed.
+1. Push the repo to GitHub.
+2. On [share.streamlit.io](https://share.streamlit.io), create an app from this repo with main file
+   **`cloud/streamlit_app.py`** and, under *Advanced settings*, **Python 3.11**.
+
+   Dependencies come from `cloud/requirements.txt`, which installs CPU-only PyTorch. On the first start, the
+   fp16 weights (about 490 MB) and the demo images are downloaded from the public model repo
+   [`prakarshawasthi68/disasterlens-models`](https://huggingface.co/prakarshawasthi68/disasterlens-models).
+
+The weights in that repo are created and uploaded with `python scripts/build_space.py --upload-models`
+(settings: `configs/deploy.yaml`). To run the same in-process mode locally, set
+`$env:DISASTERLENS_BACKEND = "local"`.
+
+**Docker (any server).** `python scripts/build_space.py` stages a self-contained folder in `outputs/hf_space`:
+code, fp16 weights, the Dockerfile and `start.sh` (API and dashboard in one container).
+
+```powershell
+docker build -t disasterlens outputs/hf_space
+docker run --rm -p 7860:7860 disasterlens      # http://localhost:7860
+```
+
+The same folder is a Hugging Face Docker Space (`--upload`), but Hugging Face only hosts Docker Spaces on PRO
+accounts.
+
 ## Repository layout
 
 ```

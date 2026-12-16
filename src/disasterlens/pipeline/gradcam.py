@@ -49,9 +49,19 @@ def compute_cam(model: nn.Module, backbone: str, x: torch.Tensor, class_idx: int
 
     is_vit = hasattr(model, "blocks") and hasattr(model, "patch_embed")
     reshape = vit_reshape_transform(model) if is_vit else None
-    with GradCAM(model=model, target_layers=[target_layer_for(model, backbone)],
-                 reshape_transform=reshape) as cam:
-        grayscale = cam(input_tensor=x, targets=[ClassifierOutputTarget(class_idx)])
+    # Grad-CAM needs gradients of the target layer's activations only. With the weights frozen and the input
+    # requiring grad, backward does not allocate a .grad for every weight (for ViT-B: ~330 MB per model that
+    # would stay in memory). The map is the same; requires_grad flags are restored afterwards.
+    trainable = [p for p in model.parameters() if p.requires_grad]
+    for p in trainable:
+        p.requires_grad_(False)
+    try:
+        with GradCAM(model=model, target_layers=[target_layer_for(model, backbone)],
+                     reshape_transform=reshape) as cam:
+            grayscale = cam(input_tensor=x.detach().requires_grad_(True), targets=[ClassifierOutputTarget(class_idx)])
+    finally:
+        for p in trainable:
+            p.requires_grad_(True)
     return np.clip(np.nan_to_num(grayscale[0]), 0.0, 1.0)
 
 

@@ -4,6 +4,8 @@
 
 Talks to the FastAPI backend over HTTP (env API_URL, default from configs/dashboard.yaml).
 Start the API first: uvicorn disasterlens.api.main:app --port 8000
+Or run the models in-process instead of the API: set DISASTERLENS_BACKEND=local (used on Streamlit Community
+Cloud through cloud/streamlit_app.py; checkpoints are downloaded on first start, see configs/dashboard.yaml).
 Base colours: .streamlit/config.toml; all other colours: configs/dashboard.yaml -> theme.
 """
 
@@ -16,6 +18,7 @@ from pathlib import Path
 import streamlit as st
 
 from disasterlens.dashboard.client import ApiClient, ApiError, unique_names
+from disasterlens.dashboard.local import LocalClient, checkpoint_paths, fetch_from_hub
 from disasterlens.dashboard.theme import (
     DROP_KEY,
     LANDING_TOP_KEY,
@@ -64,6 +67,8 @@ from disasterlens.utils.config import load_yaml
 
 CFG = load_yaml(os.environ.get("DASHBOARD_CONFIG", "configs/dashboard.yaml"))
 API_URL = os.environ.get("API_URL", CFG["api_url"])
+# "api" = FastAPI service at API_URL; "local" = models in this process (Streamlit Community Cloud)
+BACKEND = os.environ.get("DISASTERLENS_BACKEND", CFG.get("backend", "api"))
 
 # Colours, defined once: base from .streamlit/config.toml, the rest from configs/dashboard.yaml.
 # The script re-runs on every interaction, so the dark-mode toggle (key "dark") takes effect here.
@@ -95,10 +100,19 @@ def html_md(markup: str, where=st) -> None:
 # ----------------------------------------------------------------------------- cached helpers
 
 
-@st.cache_resource
-def get_client(url: str) -> ApiClient:
-    """One HTTP client (connection pool) per API URL."""
-    return ApiClient(url, CFG.get("timeout_s"))
+@st.cache_resource(show_spinner="Loading the models (the first start downloads about 500 MB)...")
+def get_client(url: str) -> ApiClient | LocalClient:
+    """HTTP client for the API, or with backend 'local' the models in this process (shared by all sessions).
+    Missing checkpoints and demo images are downloaded from the configured Hugging Face model repo."""
+    if BACKEND != "local":
+        return ApiClient(url, CFG.get("timeout_s"))
+    lb = CFG["local_backend"]
+    try:
+        fetch_from_hub(lb["models_repo"], Path.cwd(), checkpoint_paths(load_yaml(lb["pipeline_config"])),
+                       LANDING["demo_dir"])
+    except Exception as e:
+        raise ApiError(f"could not download the models from {lb['models_repo']} ({type(e).__name__}: {e})") from e
+    return LocalClient(lb["pipeline_config"], device=os.environ.get("DISASTERLENS_DEVICE"))
 
 
 @st.cache_data(show_spinner=False, max_entries=2000)
@@ -372,8 +386,12 @@ def detail_dialog(image_id: str) -> None:
 
 
 def api_down(err: Exception) -> None:
-    """Explain how to start the API, then stop the script."""
+    """Explain how to start the API (or, with the local backend, why the models did not load); then stop."""
     st.title("DisasterLens")
+    if BACKEND == "local":
+        st.error(f"The models could not be loaded: {err}")
+        st.caption("Reload the page to try again.")
+        st.stop()
     st.error(f"The DisasterLens API is not reachable: {err}")
     st.markdown("Start it in another terminal from the project folder, then reload this page:")
     st.code(CFG["start_command"], language="powershell")

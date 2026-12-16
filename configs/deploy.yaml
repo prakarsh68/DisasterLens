@@ -1,0 +1,19 @@
+# Deployment (python scripts/build_space.py [--upload] [--upload-models]).
+# Docker Space on Hugging Face needs a PRO account (free cpu-basic Docker Spaces were withdrawn); the same
+# staged folder runs anywhere with Docker. The free route is Streamlit Community Cloud (cloud/streamlit_app.py),
+# which downloads the weights from models_repo (must match configs/dashboard.yaml -> local_backend).
+# The script stages a self-contained folder (code, configs, fp16 checkpoints, face model, demo images,
+# Dockerfile) under outputs/ (gitignored), then optionally uploads it to the Space.
+space_id: prakarshawasthi68/DisasterLens
+private: false
+models_repo: prakarshawasthi68/disasterlens-models   # public model repo: fp16 weights + demo images
+model_card: MODEL_REPO.md            # in deploy_dir; uploaded to models_repo as README.md (not part of the Space)
+stage_dir: outputs/hf_space          # wiped and rebuilt on every run (must stay under outputs/)
+deploy_dir: deploy                   # Dockerfile, start.sh, requirements.txt, README.md (Space card) -> stage root
+pipeline_config: configs/pipeline.yaml
+checkpoint_keys: [model1, model2a, model2b]   # keys of pipeline_config whose checkpoints are shipped
+fp16: true                           # halve the weights (inference casts back to fp32 when loading)
+copy_dirs: [src, app, configs, .streamlit]
+copy_files: [models/face/face_detection_yunet_2023mar.onnx]
+demo_dir_from: configs/dashboard.yaml    # landing.demo_dir is shipped so "Try the demo images" works
+ignore: ["__pycache__", "*.pyc", "*.egg-info"]

@@ -1,5 +1,13 @@
 # M6 Streamlit dashboard (streamlit run app/streamlit_app.py). Env var API_URL overrides api_url.
 api_url: http://localhost:8000
+# api = talk to the FastAPI service at api_url; local = run the models inside the Streamlit process
+# (Streamlit Community Cloud). Env var DISASTERLENS_BACKEND overrides it.
+backend: api
+local_backend:
+  pipeline_config: configs/pipeline.yaml
+  # Checkpoints (fp16, same paths as in pipeline_config) and demo images are downloaded from this public
+  # Hugging Face model repo when missing locally. Uploaded by: python scripts/build_space.py --upload-models
+  models_repo: prakarshawasthi68/disasterlens-models
 timeout_s: {health: 5, batch: 600, predict: 120}
 batch_chunk: 50            # files per /predict/batch call (API limit: api.max_batch_files)
 thumb_px: 320              # longest side of triage-board thumbnails (cached)

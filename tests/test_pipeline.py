@@ -17,7 +17,7 @@ pytest.importorskip("pytorch_grad_cam")
 
 from disasterlens.models import factory
 from disasterlens.pipeline import evaluate_pipeline
-from disasterlens.pipeline.gradcam import crop_box, overlay, target_layer_for
+from disasterlens.pipeline.gradcam import compute_cam, crop_box, overlay, target_layer_for
 from disasterlens.pipeline.predict import Predictor, list_images, summarize
 from disasterlens.pipeline.tune_threshold import (
     choose_threshold,
@@ -155,6 +155,27 @@ def test_gradcam_helpers():
     assert overlay(_img(size=(100, 50)), cam, 224, max_side=640).size == (100, 50)  # never upscaled
     with pytest.raises(ValueError):
         target_layer_for(torch.nn.Linear(2, 2), "mystery_net")
+
+
+@pytest.mark.parametrize("backbone,size", [("resnet18", 64), ("vit_tiny_patch16_224", 32)])
+def test_compute_cam_leaves_no_weight_gradients(backbone, size):
+    from pytorch_grad_cam import GradCAM
+    from pytorch_grad_cam.utils.model_targets import ClassifierOutputTarget
+
+    from disasterlens.pipeline.gradcam import vit_reshape_transform
+
+    torch.manual_seed(0)
+    kw = {"img_size": size} if "vit" in backbone else {}
+    model = factory.create_model(backbone, 3, pretrained=False, **kw).eval()
+    x = torch.randn(1, 3, size, size)
+    reshape = vit_reshape_transform(model) if "vit" in backbone else None
+    with GradCAM(model=model, target_layers=[target_layer_for(model, backbone)], reshape_transform=reshape) as cam:
+        reference = np.clip(np.nan_to_num(cam(input_tensor=x, targets=[ClassifierOutputTarget(1)])[0]), 0, 1)
+    model.zero_grad(set_to_none=True)
+    out = compute_cam(model, backbone, x, 1)
+    np.testing.assert_allclose(out, reference, atol=1e-5)  # same map as with weight gradients
+    assert all(p.grad is None for p in model.parameters())  # nothing left behind
+    assert all(p.requires_grad for p in model.parameters()) and not x.requires_grad
 
 
 def test_threshold_tuning_rule():
