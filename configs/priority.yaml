@@ -1,0 +1,14 @@
+# Priority engine (M4). Formula (docs/PROJECT_SPEC.md, decided 2026-12-16):
+#   priority = round(100 * p_informative * sum_c P2A(c) * category_weight[c] * severity_factor(c)), clipped 0..100
+#   severity_factor(c) = severity_floor + (1 - severity_floor) * severity_score  if c in severity_categories, else 1
+#   severity_score     = sum_k P2B(k) * severity_value[k]                        (0 = no damage, 1 = severe)
+
+# Urgency per humanitarian category (people at risk first).
+category_weight: {affected_people: 1.0, infrastructure_damage: 0.8,
+                  rescue_volunteering_donation: 0.5, not_humanitarian: 0.1}
+severity_value: {little_or_no_damage: 0.0, mild_damage: 0.5, severe_damage: 1.0}
+severity_floor: 0.2
+# Model 2B was trained only on infrastructure-damage images (no damage labels exist for the other categories).
+severity_categories: [infrastructure_damage]
+# needs_review if any check fails (conf_2b only checked when the top category is in severity_categories).
+review: {min_p_informative: 0.60, min_conf_2a: 0.50, min_conf_2b: 0.50}

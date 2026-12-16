@@ -61,3 +61,15 @@ def test_dataset_lodo_split_col_and_errors(tmp_path):
     assert len(ds) == 10
     with pytest.raises(ValueError, match="no rows"):
         CrisisImageDataset(csv, "test", None, image_root=tmp_path)
+
+
+
+def test_train_transform_options():
+    from torchvision import transforms as T
+
+    no_flip = build_transforms(224, train=True, hflip=False, policy="trivial")
+    kinds = [type(t) for t in no_flip.transforms]
+    assert T.RandomHorizontalFlip not in kinds and T.TrivialAugmentWide in kinds
+    assert tuple(no_flip(Image.new("RGB", (300, 200))).shape) == (3, 224, 224)
+    with pytest.raises(ValueError, match="augment policy"):
+        build_transforms(224, train=True, policy="mixup")

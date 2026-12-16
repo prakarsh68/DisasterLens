@@ -1,0 +1,76 @@
+{
+  "macro_f1": 0.4106743830881762,
+  "weighted_f1": 0.49483166595480005,
+  "accuracy": 0.4612476370510397,
+  "per_class": {
+    "little_or_no_damage": {
+      "precision": 0.2236024844720497,
+      "recall": 0.5070422535211268,
+      "f1": 0.3103448275862069,
+      "support": 71
+    },
+    "mild_damage": {
+      "precision": 0.2875,
+      "recall": 0.36507936507936506,
+      "f1": 0.32167832167832167,
+      "support": 126
+    },
+    "severe_damage": {
+      "precision": 0.7788461538461539,
+      "recall": 0.4879518072289157,
+      "f1": 0.6,
+      "support": 332
+    }
+  },
+  "confusion_matrix": [
+    [
+      36,
+      27,
+      8
+    ],
+    [
+      42,
+      46,
+      38
+    ],
+    [
+      83,
+      87,
+      162
+    ]
+  ],
+  "n": 529,
+  "subsets": {
+    "labels_agree": {
+      "n": 529,
+      "macro_f1": 0.4106743830881762,
+      "weighted_f1": 0.49483166595480005,
+      "accuracy": 0.4612476370510397,
+      "per_class_recall": {
+        "little_or_no_damage": 0.5070422535211268,
+        "mild_damage": 0.36507936507936506,
+        "severe_damage": 0.4879518072289157
+      }
+    },
+    "no_train_duplicates": {
+      "n": 519,
+      "macro_f1": 0.41335536895027336,
+      "weighted_f1": 0.49642664410338533,
+      "accuracy": 0.4624277456647399,
+      "per_class_recall": {
+        "little_or_no_damage": 0.5070422535211268,
+        "mild_damage": 0.3770491803278688,
+        "severe_damage": 0.48466257668711654
+      }
+    }
+  },
+  "split": "test",
+  "task": "damage",
+  "model": "ViT-B-16_openai",
+  "n_prompts_per_class": [
+    12,
+    12,
+    12
+  ],
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

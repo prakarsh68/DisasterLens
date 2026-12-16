@@ -1,0 +1,81 @@
+# M3: CLIP zero-shot baseline (no training). python -m disasterlens.models.clip_baseline --task <t> --split test
+# Each class embedding = mean of the normalised text embeddings of every template x description, then
+# re-normalised. Prompts were written once from the class definitions and NOT tuned on dev or test.
+models:
+  - {name: ViT-B-32, pretrained: laion2b_s34b_b79k}   # spec default
+  - {name: ViT-B-16, pretrained: openai}              # same weights our fine-tuned models start from
+default_model: 0
+batch_size: 128
+num_workers: 4
+logit_scale: 100.0
+out_dir: reports/clip_baseline          # <out_dir>/<task>_<model>_<pretrained>_<split>/
+comparison_csv: reports/clip_vs_finetuned.csv
+pipeline_config: configs/pipeline.yaml  # fine-tuned checkpoint per task -> reports/runs/<run>/eval_<split>/
+runs_dir: reports/runs                  # where the fine-tuned eval metrics live
+
+templates:
+  - "a photo of {}."
+  - "a social media photo of {}."
+  - "a picture showing {}."
+  - "a news photo of {}."
+
+tasks:
+  informative:
+    csv: data/processed/informative.csv
+    label_map: data/processed/label_maps/informative.json
+    pipeline_key: model1
+    classes:
+      informative:
+        - "a natural disaster or its aftermath"
+        - "damage caused by a hurricane, earthquake, flood or wildfire"
+        - "people affected by a disaster"
+        - "rescue workers helping disaster victims"
+        - "a flooded street"
+      not_informative:
+        - "a meme or a cartoon"
+        - "an advertisement or a poster with text"
+        - "a selfie or a portrait of a person"
+        - "an unrelated everyday scene"
+        - "a screenshot of a text message"
+  humanitarian:
+    csv: data/processed/humanitarian.csv
+    label_map: data/processed/label_maps/humanitarian.json
+    pipeline_key: model2a
+    classes:
+      affected_people:
+        - "injured or dead people after a disaster"
+        - "people displaced by a disaster in a shelter"
+        - "people affected by a flood or earthquake"
+        - "evacuees and refugees"
+      infrastructure_damage:
+        - "damaged buildings after a disaster"
+        - "destroyed houses and debris"
+        - "a collapsed bridge or a damaged road"
+        - "fallen power lines and broken infrastructure"
+      not_humanitarian:
+        - "a weather map or a satellite image of a storm"
+        - "a sign, a poster or a document"
+        - "a landscape with no people or damage"
+        - "a political speech or a press conference"
+      rescue_volunteering_donation:
+        - "rescue workers saving people"
+        - "volunteers distributing food and water"
+        - "people donating supplies to disaster victims"
+        - "soldiers and emergency services helping in a disaster area"
+  damage:
+    csv: data/processed/damage.csv
+    label_map: data/processed/label_maps/damage.json
+    pipeline_key: model2b
+    classes:
+      little_or_no_damage:
+        - "buildings with no damage"
+        - "an intact street with little or no damage"
+        - "minor damage such as a few fallen branches"
+      mild_damage:
+        - "mild damage to buildings such as a damaged roof"
+        - "partially damaged houses"
+        - "moderate damage after a storm"
+      severe_damage:
+        - "severe damage after a disaster"
+        - "destroyed buildings"
+        - "houses completely flattened into rubble"

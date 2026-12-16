@@ -1,0 +1,88 @@
+{
+  "macro_f1": 0.8311541908516271,
+  "weighted_f1": 0.8634723178531046,
+  "accuracy": 0.8628281117696867,
+  "per_class": {
+    "affected_people": {
+      "precision": 0.6814159292035398,
+      "recall": 0.7623762376237624,
+      "f1": 0.719626168224299,
+      "support": 101
+    },
+    "infrastructure_damage": {
+      "precision": 0.9004065040650406,
+      "recall": 0.8985801217038539,
+      "f1": 0.899492385786802,
+      "support": 493
+    },
+    "not_humanitarian": {
+      "precision": 0.8990825688073395,
+      "recall": 0.8882175226586103,
+      "f1": 0.8936170212765957,
+      "support": 331
+    },
+    "rescue_volunteering_donation": {
+      "precision": 0.8232931726907631,
+      "recall": 0.80078125,
+      "f1": 0.8118811881188119,
+      "support": 256
+    }
+  },
+  "confusion_matrix": [
+    [
+      77,
+      10,
+      2,
+      12
+    ],
+    [
+      17,
+      443,
+      13,
+      20
+    ],
+    [
+      8,
+      17,
+      294,
+      12
+    ],
+    [
+      11,
+      22,
+      18,
+      205
+    ]
+  ],
+  "n": 1181,
+  "subsets": {
+    "labels_agree": {
+      "n": 497,
+      "macro_f1": 0.8486133208293686,
+      "weighted_f1": 0.9033221724971087,
+      "accuracy": 0.9014084507042254,
+      "per_class_recall": {
+        "affected_people": 0.9333333333333333,
+        "infrastructure_damage": 0.9222222222222223,
+        "not_humanitarian": 0.9285714285714286,
+        "rescue_volunteering_donation": 0.8253968253968254
+      }
+    },
+    "no_train_duplicates": {
+      "n": 1160,
+      "macro_f1": 0.8334273583471477,
+      "weighted_f1": 0.8634638730740676,
+      "accuracy": 0.8629310344827587,
+      "per_class_recall": {
+        "affected_people": 0.77,
+        "infrastructure_damage": 0.8979166666666667,
+        "not_humanitarian": 0.8868501529051988,
+        "rescue_volunteering_donation": 0.8023715415019763
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models/humanitarian/humanitarian_clip_v1/best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

@@ -1,0 +1,23 @@
+{
+  "task": "informative",
+  "event": "mexico_earthquake",
+  "run_name": "lodo_informative_mexico_earthquake",
+  "n_train": 11984,
+  "seen_model": "informative_clip_v2_noflip_ema_conf",
+  "lodo_all_n": 1380,
+  "lodo_all_macro_f1": 0.8453,
+  "lodo_all_acc": 0.8522,
+  "lodo_all_recall_informative": 0.8716,
+  "lodo_all_recall_not_informative": 0.8219,
+  "lodo_official_n": 159,
+  "lodo_official_macro_f1": 0.8669,
+  "lodo_official_acc": 0.8679,
+  "lodo_official_recall_informative": 0.8636,
+  "lodo_official_recall_not_informative": 0.8732,
+  "seen_official_n": 159,
+  "seen_official_macro_f1": 0.8728,
+  "seen_official_acc": 0.8742,
+  "seen_official_recall_informative": 0.8864,
+  "seen_official_recall_not_informative": 0.8592,
+  "drop_macro_f1": 0.0059
+}

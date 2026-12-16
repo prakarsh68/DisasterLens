@@ -18,6 +18,7 @@ scheduler: cosine                 # or: none
 label_smoothing: 0.1
 class_weighting: inverse_freq     # or: none
 class_weight_cap: 10.0
+class_weight_power: 1.0           # weights ~ 1/count**power; 0.5 = softer (inverse sqrt)
 weighted_sampler: false
 early_stopping: {metric: dev_macro_f1, patience: 4}
 grad_clip: 1.0

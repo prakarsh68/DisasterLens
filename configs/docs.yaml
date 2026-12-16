@@ -1,0 +1,30 @@
+# M8: generated documentation. python scripts/build_docs.py
+# Every number in docs/MODEL_CARD.md, docs/RESULTS.md and the README results block is read from
+# reports/ and data/processed/ by that script; re-run it after any evaluation.
+eval_config: configs/eval.yaml
+pipeline_config: configs/pipeline.yaml
+out:
+  model_card: docs/MODEL_CARD.md
+  results: docs/RESULTS.md
+  readme: README.md                 # only the block between the results markers is replaced
+  figures: docs/figures
+readme_markers: ["<!-- results:start -->", "<!-- results:end -->"]
+
+# Context about the CrisisMMD events (public facts, not results). Order = table order.
+events:
+  hurricane_harvey: {type: hurricane, region: "USA (Texas)", year: 2017}
+  hurricane_irma: {type: hurricane, region: "Caribbean, USA (Florida)", year: 2017}
+  hurricane_maria: {type: hurricane, region: "Caribbean (Puerto Rico, Dominica)", year: 2017}
+  california_wildfires: {type: wildfire, region: "USA (California)", year: 2017}
+  mexico_earthquake: {type: earthquake, region: Mexico, year: 2017}
+  iraq_iran_earthquake: {type: earthquake, region: "Iraq / Iran", year: 2017}
+  srilanka_floods: {type: flood, region: Sri Lanka, year: 2017}
+
+# Chart colours (validated with the dataviz palette checker: 2-series pair passes CVD/normal-vision
+# gates; orange < 3:1 contrast, so bars carry value labels and every chart has a table).
+colors:
+  series: ["#257de0", "#f47230"]          # 1 = fine-tuned / seen, 2 = CLIP / LODO
+  status: {surfaced: "#0aac23", needs_review: "#fbb315", filtered_out: "#f18a59", missed_confident: "#dc3c3d"}
+  text: "#191919"
+  text_secondary: "#666666"
+  grid: "#e5e5e5"

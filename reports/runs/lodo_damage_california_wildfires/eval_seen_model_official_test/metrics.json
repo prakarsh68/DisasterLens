@@ -1,0 +1,71 @@
+{
+  "macro_f1": 0.31884057971014496,
+  "weighted_f1": 0.8575712143928037,
+  "accuracy": 0.8850574712643678,
+  "per_class": {
+    "little_or_no_damage": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 2
+    },
+    "mild_damage": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 7
+    },
+    "severe_damage": {
+      "precision": 0.927710843373494,
+      "recall": 0.9871794871794872,
+      "f1": 0.9565217391304348,
+      "support": 78
+    }
+  },
+  "confusion_matrix": [
+    [
+      0,
+      1,
+      1
+    ],
+    [
+      2,
+      0,
+      5
+    ],
+    [
+      0,
+      1,
+      77
+    ]
+  ],
+  "n": 87,
+  "subsets": {
+    "labels_agree": {
+      "n": 87,
+      "macro_f1": 0.31884057971014496,
+      "weighted_f1": 0.8575712143928037,
+      "accuracy": 0.8850574712643678,
+      "per_class_recall": {
+        "little_or_no_damage": 0.0,
+        "mild_damage": 0.0,
+        "severe_damage": 0.9871794871794872
+      }
+    },
+    "no_train_duplicates": {
+      "n": 86,
+      "macro_f1": 0.32083333333333336,
+      "weighted_f1": 0.8617732558139535,
+      "accuracy": 0.8953488372093024,
+      "per_class_recall": {
+        "little_or_no_damage": 0.0,
+        "mild_damage": 0.0,
+        "severe_damage": 1.0
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models/damage/damage_clip_v3_soft/best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

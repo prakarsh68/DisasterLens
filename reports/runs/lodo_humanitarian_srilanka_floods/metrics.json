@@ -1,0 +1,72 @@
+{
+  "best_epoch": 13,
+  "dev_macro_f1": 0.804696928354486,
+  "dev": {
+    "macro_f1": 0.804696928354486,
+    "weighted_f1": 0.856683987567686,
+    "accuracy": 0.8532272325375774,
+    "per_class": {
+      "affected_people": {
+        "precision": 0.5178571428571429,
+        "recall": 0.6987951807228916,
+        "f1": 0.5948717948717949,
+        "support": 83
+      },
+      "infrastructure_damage": {
+        "precision": 0.8657718120805369,
+        "recall": 0.8917050691244239,
+        "f1": 0.8785471055618616,
+        "support": 434
+      },
+      "not_humanitarian": {
+        "precision": 0.940251572327044,
+        "recall": 0.887240356083086,
+        "f1": 0.9129770992366413,
+        "support": 337
+      },
+      "rescue_volunteering_donation": {
+        "precision": 0.8700787401574803,
+        "recall": 0.7978339350180506,
+        "f1": 0.832391713747646,
+        "support": 277
+      }
+    },
+    "confusion_matrix": [
+      [
+        58,
+        16,
+        0,
+        9
+      ],
+      [
+        25,
+        387,
+        10,
+        12
+      ],
+      [
+        7,
+        19,
+        299,
+        12
+      ],
+      [
+        22,
+        25,
+        9,
+        221
+      ]
+    ],
+    "n": 1131
+  },
+  "train_class_counts": [
+    371,
+    2807,
+    1710,
+    1505
+  ],
+  "n_train": 6393,
+  "n_dev": 1131,
+  "params_m": 85.802,
+  "device": "cuda"
+}

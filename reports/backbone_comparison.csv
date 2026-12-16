@@ -1,0 +1,4 @@
+task,backbone,params_m,dev_macro_f1,test_macro_f1,test_acc,recall_informative,dev_recall_informative,ms_per_image_cpu,run_name,checkpoint,recall_affected_people,dev_recall_affected_people,recall_severe_damage,dev_recall_severe_damage
+informative,vit_base_patch16_clip_224.openai,85.8,0.8915,0.8801,0.8802,0.8862,0.9081,641.8,informative_clip_v2_noflip_ema_conf,models/informative/informative_clip_v2_noflip_ema_conf/best.pt,,,,
+humanitarian,vit_base_patch16_clip_224.openai,85.8,0.8093,0.8312,0.8628,,,668.7,humanitarian_clip_v1,models/humanitarian/humanitarian_clip_v1/best.pt,0.7624,0.7471,,
+damage,vit_base_patch16_clip_224.openai,85.8,0.6621,0.6673,0.7486,,,629.9,damage_clip_v3_soft,models/damage/damage_clip_v3_soft/best.pt,,,0.8825,0.8886

@@ -1,0 +1,43 @@
+# M7 evaluation suite: python scripts/run_all_eval.py [--skip-lodo] [--skip-clip] [--device auto]
+# Regenerates every report from the checkpoints in configs/pipeline.yaml (no hand-typed numbers).
+pipeline_config: configs/pipeline.yaml
+split: test
+num_workers: 4
+pipeline_eval_dir: reports/pipeline_eval        # evaluate_pipeline output (metrics + per-image predictions)
+
+end_to_end:
+  out: reports/end_to_end.md
+
+safety:
+  out_md: reports/safety.md
+  out_csv: reports/safety_misses.csv            # critical images that were filtered out or mis-ranked
+  # "Surfaced" = priority >= high_priority. 50 = a confidently predicted rescue image; a correctly
+  # predicted severe infrastructure image scores ~65-80 and an affected-people image ~80-100.
+  high_priority: 50
+  groups:                                       # critical ground-truth groups
+    affected_people: {predictions: humanitarian, label_col: label_hum}
+    severe_damage: {predictions: damage, label_col: label_dmg}
+
+errors:
+  out_dir: reports/errors                       # <out_dir>/<task>/ + index.md
+  top_k: 20
+  max_side: 512                                 # each panel (original | Grad-CAM) at most this long
+  blur_faces: true                              # reports may be shared: blur faces (YuNet)
+  dashboard_config: configs/dashboard.yaml      # face_blur settings
+  tasks:                                        # task -> pipeline model key
+    informative: model1
+    humanitarian: model2a
+    damage: model2b
+
+latency:
+  out: reports/latency.md
+  n_images: 32                                  # batch of test images
+  warmup: 2
+  devices: [cpu, cuda]                          # cuda skipped when unavailable
+  gradcam_images: 3                             # extra single-image timing with Grad-CAM
+
+clip:
+  tasks: [informative, humanitarian, damage]
+  all_models: true
+
+index: reports/eval_index.md                    # list of regenerated reports + git commit

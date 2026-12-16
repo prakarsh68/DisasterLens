@@ -1,0 +1,10 @@
+macro-F1: 0.8890
+
+                 precision    recall  f1-score   support
+
+    informative     0.8962    0.8900    0.8931      1164
+not_informative     0.8816    0.8882    0.8849      1073
+
+       accuracy                         0.8891      2237
+      macro avg     0.8889    0.8891    0.8890      2237
+   weighted avg     0.8892    0.8891    0.8892      2237

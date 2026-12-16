@@ -1,0 +1,33 @@
+# M6 Streamlit dashboard (streamlit run app/streamlit_app.py). Env var API_URL overrides api_url.
+api_url: http://localhost:8000
+timeout_s: {health: 5, batch: 600, predict: 120}
+batch_chunk: 50            # files per /predict/batch call (API limit: api.max_batch_files)
+thumb_px: 320              # longest side of triage-board thumbnails (cached)
+detail_px: 900             # longest side of the detail-view image
+card_columns: 3
+start_command: "uvicorn disasterlens.api.main:app --port 8000"   # shown when the API is down
+
+# Severity colour tags (red = severe, orange = mild, green = little/none); grey when no severity applies.
+severity_colors: {severe_damage: "#d62728", mild_damage: "#ff7f0e", little_or_no_damage: "#2ca02c"}
+no_severity_color: "#7f7f7f"
+# Priority badge colour bands (lower bound -> colour), checked from the top.
+priority_bands: [[70, "#d62728"], [40, "#ff7f0e"], [0, "#2ca02c"]]
+
+# "Blur faces" privacy option, applied in the dashboard before display. Detector: OpenCV YuNet
+# (small CNN, much more accurate than the Haar cascade in the spec; see PROJECT_SPEC M6 outcome).
+# The model file is downloaded once from opencv_zoo (MIT licence) and checked against sha256;
+# models/ is never committed. `detector: haar` keeps the old cascade as a no-download fallback.
+face_blur:
+  detector: yunet
+  model_path: models/face/face_detection_yunet_2023mar.onnx
+  model_url: https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx
+  model_sha256: 8f2383e4dd3cfbb4553ea8718107fc0423210dc964f9f4280604804ed2552fa4
+  score_threshold: 0.6     # YuNet face confidence
+  nms_threshold: 0.3
+  max_input_px: 1280       # detect on a copy whose longer side is at most this (speed); boxes scaled back
+  cascade: haarcascade_frontalface_default.xml   # haar fallback settings
+  scale_factor: 1.1
+  min_neighbors: 5
+  min_size_frac: 0.03      # smallest face side as a fraction of the shorter image side (haar)
+  pad_frac: 0.15           # grow each box by this fraction before blurring
+  blur_radius_frac: 0.25   # Gaussian radius as a fraction of the box size

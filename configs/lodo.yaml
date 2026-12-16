@@ -1,0 +1,22 @@
+# M7 leave-one-disaster-out evaluation: python scripts/run_lodo.py [--tasks ...] [--events ...]
+# For each task x held-out event: train the selected recipe (same config as the pipeline model) on the
+# LODO split (data/processed/lodo/<task>/<event>.csv, column lodo_split; the event is never seen in
+# train/dev), then evaluate:
+#   * lodo_all:        LODO model on every image of the held-out event (lodo_split == test)
+#   * lodo_official:   LODO model on the event's images in the official test split
+#   * seen_official:   pipeline model (trained with the event) on the same official-test images
+# drop = seen_official - lodo_official (same images, so the difference is the unseen-disaster effect).
+task_configs:
+  informative: configs/model1_informative.yaml
+  humanitarian: configs/model2a_humanitarian.yaml
+  damage: configs/model2b_severity.yaml
+pipeline_keys: {informative: model1, humanitarian: model2a, damage: model2b}
+pipeline_config: configs/pipeline.yaml
+lodo_dir: data/processed/lodo          # <lodo_dir>/<task>/<event>.csv
+split_col: lodo_split
+run_prefix: lodo                       # run name: <prefix>_<task>_<event>
+work_dir: outputs/lodo                 # per-event official-test CSVs (derived, not committed)
+out_csv: reports/lodo.csv
+out_md: reports/lodo.md
+min_compare_n: 50                      # seen-vs-LODO drops on fewer official-test images are flagged (†)
+num_workers: 4                         # keep <= 4 on Windows (paging-file limits)

@@ -1,0 +1,23 @@
+{
+  "task": "informative",
+  "event": "california_wildfires",
+  "run_name": "lodo_informative_california_wildfires",
+  "n_train": 11895,
+  "seen_model": "informative_clip_v2_noflip_ema_conf",
+  "lodo_all_n": 1589,
+  "lodo_all_macro_f1": 0.8678,
+  "lodo_all_acc": 0.8735,
+  "lodo_all_recall_informative": 0.8721,
+  "lodo_all_recall_not_informative": 0.8758,
+  "lodo_official_n": 240,
+  "lodo_official_macro_f1": 0.8271,
+  "lodo_official_acc": 0.8458,
+  "lodo_official_recall_informative": 0.8704,
+  "lodo_official_recall_not_informative": 0.7949,
+  "seen_official_n": 240,
+  "seen_official_macro_f1": 0.8783,
+  "seen_official_acc": 0.8958,
+  "seen_official_recall_informative": 0.9444,
+  "seen_official_recall_not_informative": 0.7949,
+  "drop_macro_f1": 0.0512
+}

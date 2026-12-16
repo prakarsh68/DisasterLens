@@ -1,0 +1,56 @@
+{
+  "macro_f1": 0.8737853520377882,
+  "weighted_f1": 0.8738053570226665,
+  "accuracy": 0.8737928007023705,
+  "per_class": {
+    "informative": {
+      "precision": 0.8615720524017467,
+      "recall": 0.8843567906768265,
+      "f1": 0.8728157487281575,
+      "support": 2231
+    },
+    "not_informative": {
+      "precision": 0.8861429832303619,
+      "recall": 0.8636559139784946,
+      "f1": 0.8747549553474189,
+      "support": 2325
+    }
+  },
+  "confusion_matrix": [
+    [
+      1973,
+      258
+    ],
+    [
+      317,
+      2008
+    ]
+  ],
+  "n": 4556,
+  "subsets": {
+    "labels_agree": {
+      "n": 3108,
+      "macro_f1": 0.8892728163389947,
+      "weighted_f1": 0.8921110613942264,
+      "accuracy": 0.8918918918918919,
+      "per_class_recall": {
+        "informative": 0.8963044677330392,
+        "not_informative": 0.8857142857142857
+      }
+    },
+    "no_train_duplicates": {
+      "n": 4534,
+      "macro_f1": 0.8736139949097903,
+      "weighted_f1": 0.8736337915653388,
+      "accuracy": 0.8736215262461403,
+      "per_class_recall": {
+        "informative": 0.8838361098604233,
+        "not_informative": 0.8638132295719845
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\informative\\lodo_informative_hurricane_maria\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

@@ -1,0 +1,71 @@
+{
+  "macro_f1": 0.4098893232751501,
+  "weighted_f1": 0.5742032521974503,
+  "accuracy": 0.5894736842105263,
+  "per_class": {
+    "little_or_no_damage": {
+      "precision": 0.16666666666666666,
+      "recall": 0.2,
+      "f1": 0.18181818181818182,
+      "support": 5
+    },
+    "mild_damage": {
+      "precision": 0.36363636363636365,
+      "recall": 0.26666666666666666,
+      "f1": 0.3076923076923077,
+      "support": 30
+    },
+    "severe_damage": {
+      "precision": 0.7014925373134329,
+      "recall": 0.7833333333333333,
+      "f1": 0.7401574803149606,
+      "support": 60
+    }
+  },
+  "confusion_matrix": [
+    [
+      1,
+      1,
+      3
+    ],
+    [
+      5,
+      8,
+      17
+    ],
+    [
+      0,
+      13,
+      47
+    ]
+  ],
+  "n": 95,
+  "subsets": {
+    "labels_agree": {
+      "n": 95,
+      "macro_f1": 0.4098893232751501,
+      "weighted_f1": 0.5742032521974503,
+      "accuracy": 0.5894736842105263,
+      "per_class_recall": {
+        "little_or_no_damage": 0.2,
+        "mild_damage": 0.26666666666666666,
+        "severe_damage": 0.7833333333333333
+      }
+    },
+    "no_train_duplicates": {
+      "n": 95,
+      "macro_f1": 0.4098893232751501,
+      "weighted_f1": 0.5742032521974503,
+      "accuracy": 0.5894736842105263,
+      "per_class_recall": {
+        "little_or_no_damage": 0.2,
+        "mild_damage": 0.26666666666666666,
+        "severe_damage": 0.7833333333333333
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\damage\\lodo_damage_srilanka_floods\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

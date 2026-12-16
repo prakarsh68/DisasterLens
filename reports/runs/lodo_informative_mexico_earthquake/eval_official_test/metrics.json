@@ -1,0 +1,56 @@
+{
+  "macro_f1": 0.8668925652780546,
+  "weighted_f1": 0.8681456632355651,
+  "accuracy": 0.8679245283018868,
+  "per_class": {
+    "informative": {
+      "precision": 0.8941176470588236,
+      "recall": 0.8636363636363636,
+      "f1": 0.8786127167630058,
+      "support": 88
+    },
+    "not_informative": {
+      "precision": 0.8378378378378378,
+      "recall": 0.8732394366197183,
+      "f1": 0.8551724137931035,
+      "support": 71
+    }
+  },
+  "confusion_matrix": [
+    [
+      76,
+      12
+    ],
+    [
+      9,
+      62
+    ]
+  ],
+  "n": 159,
+  "subsets": {
+    "labels_agree": {
+      "n": 127,
+      "macro_f1": 0.8648936170212767,
+      "weighted_f1": 0.8762271737309433,
+      "accuracy": 0.8740157480314961,
+      "per_class_recall": {
+        "informative": 0.8571428571428571,
+        "not_informative": 0.9069767441860465
+      }
+    },
+    "no_train_duplicates": {
+      "n": 155,
+      "macro_f1": 0.8636991750764206,
+      "weighted_f1": 0.8647203675212174,
+      "accuracy": 0.864516129032258,
+      "per_class_recall": {
+        "informative": 0.8588235294117647,
+        "not_informative": 0.8714285714285714
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\informative\\lodo_informative_mexico_earthquake\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

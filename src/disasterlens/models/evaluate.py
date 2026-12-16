@@ -40,6 +40,27 @@ def predictions_frame(image_ids: list[str], ev: dict, labels: list[str]) -> pd.D
     return df
 
 
+SUBSETS = {
+    "labels_agree": ("labels_agree", True),   # text and image annotators agree (Ofli et al. setup)
+    "no_train_duplicates": ("dup_in_train", False),  # exclude exact copies of training images
+}
+
+
+def subset_metrics(rows: pd.DataFrame, ev: dict, labels: list[str]) -> dict:
+    """Headline metrics on CSV-defined subsets (only those whose column exists)."""
+    out = {}
+    for name, (col, keep) in SUBSETS.items():
+        if col not in rows.columns:
+            continue
+        mask = (rows[col].astype(str).str.lower() == str(keep).lower()).to_numpy()
+        if mask.sum() == 0:
+            continue
+        sm = compute_metrics(ev["y_true"][mask], ev["y_pred"][mask], labels)
+        out[name] = {k: sm[k] for k in ("n", "macro_f1", "weighted_f1", "accuracy")}
+        out[name]["per_class_recall"] = {c: v["recall"] for c, v in sm["per_class"].items()}
+    return out
+
+
 def default_out_dir(checkpoint: Path, ckpt: dict, split: str) -> Path:
     """<reports_dir>/<run_name>/eval_<split>, falling back to the checkpoint folder name."""
     cfg = ckpt.get("config", {})
@@ -50,7 +71,7 @@ def default_out_dir(checkpoint: Path, ckpt: dict, split: str) -> Path:
 def evaluate(checkpoint: str | Path, split: str = "test", csv: str | None = None,
              split_col: str | None = None, image_root: str | None = None,
              out_dir: str | Path | None = None, limit: int | None = None, device: str = "auto",
-             batch_size: int = 64, num_workers: int = 2) -> dict:
+             batch_size: int = 64, num_workers: int = 2, tta: bool = False) -> dict:
     """Evaluate `checkpoint` on one split; returns the metrics dict (also written to disk)."""
     dev = get_device(device)
     model, ckpt = load_checkpoint(checkpoint, dev)
@@ -61,9 +82,10 @@ def evaluate(checkpoint: str | Path, split: str = "test", csv: str | None = None
                             split_col=split_col or cfg.get("split_col", "split"),
                             num_classes=len(labels))
     ev = predict(model, make_loader(ds, batch_size, False, num_workers), dev,
-                 amp=dev.type == "cuda", desc=f"eval {split}")
+                 amp=dev.type == "cuda", desc=f"eval {split}", tta=tta)
     m = compute_metrics(ev["y_true"], ev["y_pred"], labels)
-    m.update({"split": split, "checkpoint": str(checkpoint), "git_commit": git_commit()})
+    m["subsets"] = subset_metrics(ds.df, ev, labels)
+    m.update({"split": split, "tta": tta, "checkpoint": str(checkpoint), "git_commit": git_commit()})
 
     out = Path(out_dir) if out_dir else default_out_dir(Path(checkpoint), ckpt, split)
     out.mkdir(parents=True, exist_ok=True)
@@ -77,6 +99,9 @@ def evaluate(checkpoint: str | Path, split: str = "test", csv: str | None = None
     for name, pc in m["per_class"].items():
         print(f"  {name:30s} P={pc['precision']:.3f} R={pc['recall']:.3f} F1={pc['f1']:.3f} "
               f"n={pc['support']}")
+    for name, sm in m["subsets"].items():
+        print(f"  subset {name}: n={sm['n']} macro-F1={sm['macro_f1']:.4f} "
+              f"weighted-F1={sm['weighted_f1']:.4f}")
     return {**m, "out_dir": str(out)}
 
 
@@ -93,9 +118,10 @@ def main() -> None:
     ap.add_argument("--device", default="auto")
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--num-workers", type=int, default=2)
+    ap.add_argument("--tta", action="store_true", help="average with horizontal flip")
     a = ap.parse_args()
     evaluate(a.checkpoint, a.split, a.csv, a.split_col, a.image_root, a.out_dir, a.limit,
-             a.device, a.batch_size, a.num_workers)
+             a.device, a.batch_size, a.num_workers, a.tta)
 
 
 if __name__ == "__main__":

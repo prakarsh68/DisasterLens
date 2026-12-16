@@ -1,0 +1,56 @@
+{
+  "macro_f1": 0.8800758852343848,
+  "weighted_f1": 0.8801864829759166,
+  "accuracy": 0.8801966919982119,
+  "per_class": {
+    "informative": {
+      "precision": 0.881590319792567,
+      "recall": 0.8861859252823632,
+      "f1": 0.8838821490467937,
+      "support": 1151
+    },
+    "not_informative": {
+      "precision": 0.8787037037037037,
+      "recall": 0.8738489871086557,
+      "f1": 0.876269621421976,
+      "support": 1086
+    }
+  },
+  "confusion_matrix": [
+    [
+      1020,
+      131
+    ],
+    [
+      137,
+      949
+    ]
+  ],
+  "n": 2237,
+  "subsets": {
+    "labels_agree": {
+      "n": 1534,
+      "macro_f1": 0.8809914605330063,
+      "weighted_f1": 0.8932815523046326,
+      "accuracy": 0.8917861799217731,
+      "per_class_recall": {
+        "informative": 0.8883495145631068,
+        "not_informative": 0.8988095238095238
+      }
+    },
+    "no_train_duplicates": {
+      "n": 2180,
+      "macro_f1": 0.8778252438312156,
+      "weighted_f1": 0.8779656095766667,
+      "accuracy": 0.8779816513761468,
+      "per_class_recall": {
+        "informative": 0.8853333333333333,
+        "not_informative": 0.8701421800947867
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models/informative/informative_clip_v2_noflip_ema_conf/best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

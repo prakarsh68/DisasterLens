@@ -1,0 +1,24 @@
+# Model 2A: humanitarian category (4 merged classes, informative images only). Merged over train_base.yaml.
+# Labels: image annotation `image_human` (see configs/data.yaml, reports/label_audit.md).
+# Backbone chosen by the linear-probe screen (reports/backbone_probe.csv, 2026-12-15): CLIP ViT-B/16
+# dev macro-F1 0.782 vs 0.765 next best, and the best affected_people recall (0.736).
+task: humanitarian
+csv: data/processed/humanitarian.csv
+label_map: data/processed/label_maps/humanitarian.json
+backbones: [vit_base_patch16_clip_224.openai]
+default_backbone: vit_base_patch16_clip_224.openai
+selection: {metric: dev_macro_f1, tie_break: {recall_class: affected_people}}
+
+# Same recipe as Model 1 Run A (configs/model1_informative.yaml). Class weights (inverse_freq, from
+# train_base.yaml) handle affected_people being ~7% of training images.
+phase1: {epochs: 3, lr: 1.0e-3}
+phase2: {epochs: 10, lr_backbone: 2.0e-5, lr_head: 2.0e-4, weight_decay: 0.05, warmup_epochs: 1,
+         layer_decay: 0.75}
+early_stopping: {metric: dev_macro_f1, patience: 3}
+augment: {hflip: false}
+min_label_conf: 0.5
+ema: {enabled: true, decay: 0.999}
+num_workers: 4
+
+# Result (2026-12-15): this exact config = run humanitarian_clip_v1, dev macro-F1 0.809 (selected; test 0.831).
+# v2 (min_label_conf off, ema.decay 0.998): dev 0.806 but higher affected_people recall (0.782 vs 0.747).

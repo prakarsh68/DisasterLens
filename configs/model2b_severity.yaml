@@ -1,0 +1,31 @@
+# Model 2B: damage severity (3 classes, damage images only). Merged over train_base.yaml.
+# Labels: image annotation `image_damage` (identical to the HF label; damage is image-only).
+# Train set is small (2,468 rows; little_or_no_damage 13%), so the same recipe as Models 1/2A is used
+# with a longer phase 2. Backbone: CLIP ViT-B/16, best in the linear-probe screen
+# (reports/backbone_probe.csv, 2026-12-15: dev macro-F1 0.577 vs 0.554 ConvNeXt-B).
+task: damage
+csv: data/processed/damage.csv
+label_map: data/processed/label_maps/damage.json
+backbones: [vit_base_patch16_clip_224.openai]
+default_backbone: vit_base_patch16_clip_224.openai
+selection: {metric: dev_macro_f1, tie_break: {recall_class: severe_damage}}
+
+phase1: {epochs: 3, lr: 1.0e-3}
+phase2: {epochs: 12, lr_backbone: 2.0e-5, lr_head: 2.0e-4, weight_decay: 0.05, warmup_epochs: 1,
+         layer_decay: 0.75}
+early_stopping: {metric: dev_macro_f1, patience: 4}
+augment: {hflip: false}
+class_weight_power: 0.5      # softer than inverse_freq: v1 (power 1) over-predicted mild_damage
+min_label_conf: null         # keep all 2,468 train images
+ema: {enabled: true, decay: 0.998}
+# Ordinal soft labels from annotator agreement (dataset.ordinal_soft_target); order = label_id order.
+soft_targets: {enabled: true, order: [little_or_no_damage, mild_damage, severe_damage], min_conf: 0.5}
+num_workers: 4
+label_smoothing: 0.05       # soft targets already smooth the non-unanimous labels
+
+# Results on dev (529 images; macro-F1 / accuracy / severe recall / quadratic kappa):
+#   v1 damage_clip_v1       power 1.0, min_label_conf 0.5           0.657 / 0.720 / 0.777 / 0.642
+#   v2 damage_clip_v2       power 0.5, all images                   0.658 / 0.730 / 0.807 / 0.651
+#   v3 damage_clip_v3_soft  v2 + ordinal soft targets, smoothing .05 0.662 / 0.752 / 0.889 / 0.652  <- selected (this config)
+#   v1+v2 probability average: 0.659 / 0.732 (not worth 2x inference).
+# v3 test (evaluated once, M4): macro-F1 0.667 / acc 0.749 / severe recall 0.883 / kappa 0.640.

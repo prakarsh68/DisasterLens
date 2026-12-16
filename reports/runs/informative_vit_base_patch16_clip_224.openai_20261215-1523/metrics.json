@@ -1,0 +1,42 @@
+{
+  "best_epoch": 8,
+  "dev_macro_f1": 0.8889844075176896,
+  "dev": {
+    "macro_f1": 0.8889844075176896,
+    "weighted_f1": 0.8891519679597967,
+    "accuracy": 0.8891372373714796,
+    "per_class": {
+      "informative": {
+        "precision": 0.8961937716262975,
+        "recall": 0.8900343642611683,
+        "f1": 0.8931034482758621,
+        "support": 1164
+      },
+      "not_informative": {
+        "precision": 0.8815911193339501,
+        "recall": 0.8881640260950606,
+        "f1": 0.8848653667595172,
+        "support": 1073
+      }
+    },
+    "confusion_matrix": [
+      [
+        1036,
+        128
+      ],
+      [
+        120,
+        953
+      ]
+    ],
+    "n": 2237
+  },
+  "train_class_counts": [
+    7058,
+    6549
+  ],
+  "n_train": 13607,
+  "n_dev": 2237,
+  "params_m": 85.801,
+  "device": "cuda"
+}

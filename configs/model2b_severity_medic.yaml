@@ -1,0 +1,29 @@
+# model2b_severity + MEDIC extra training data (data/processed/combined, see reports/medic_summary.md).
+# Same recipe as configs/model2b_severity.yaml; fewer epochs because the training set is 4-9x larger.
+# Selection and evaluation stay on the CrisisMMD dev/test splits (MEDIC rows: train / medic_test).
+csv: data/processed/combined/damage.csv
+task: damage
+label_map: data/processed/label_maps/damage.json
+backbones: [vit_base_patch16_clip_224.openai]
+default_backbone: vit_base_patch16_clip_224.openai
+selection:
+  metric: dev_macro_f1
+  tie_break: {recall_class: severe_damage}
+augment: {hflip: false}
+class_weight_power: 0.5
+min_label_conf: null
+ema: {enabled: true, decay: 0.998}
+soft_targets:
+  enabled: true
+  order: [little_or_no_damage, mild_damage, severe_damage]
+  min_conf: 0.5
+num_workers: 4
+label_smoothing: 0.05
+phase1: {epochs: 2, lr: 1.0e-3}
+phase2: {epochs: 8, lr_backbone: 2.0e-5, lr_head: 2.0e-4, weight_decay: 0.05, warmup_epochs: 1,
+         layer_decay: 0.75}
+early_stopping: {metric: dev_macro_f1, patience: 3}
+
+# Outcome (2026-12-16): MEDIC did not help on CrisisMMD dev. 2B full run 0.592 vs 0.662; 2B MEDIC
+# pretrain + CrisisMMD fine-tune 0.618; linear probe Model 1 0.870 vs 0.876, 2A 0.756 vs 0.782
+# (reports/medic_probe.csv). Not used; kept for reproducibility.

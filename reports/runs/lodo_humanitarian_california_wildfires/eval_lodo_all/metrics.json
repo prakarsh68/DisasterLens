@@ -1,0 +1,88 @@
+{
+  "macro_f1": 0.7215124628980009,
+  "weighted_f1": 0.7933690654919335,
+  "accuracy": 0.783756345177665,
+  "per_class": {
+    "affected_people": {
+      "precision": 0.5652173913043478,
+      "recall": 0.6666666666666666,
+      "f1": 0.611764705882353,
+      "support": 39
+    },
+    "infrastructure_damage": {
+      "precision": 0.9209486166007905,
+      "recall": 0.7740863787375415,
+      "f1": 0.8411552346570397,
+      "support": 602
+    },
+    "not_humanitarian": {
+      "precision": 0.5198237885462555,
+      "recall": 0.8489208633093526,
+      "f1": 0.644808743169399,
+      "support": 139
+    },
+    "rescue_volunteering_donation": {
+      "precision": 0.7864077669902912,
+      "recall": 0.7902439024390244,
+      "f1": 0.7883211678832117,
+      "support": 205
+    }
+  },
+  "confusion_matrix": [
+    [
+      26,
+      6,
+      2,
+      5
+    ],
+    [
+      13,
+      466,
+      89,
+      34
+    ],
+    [
+      1,
+      15,
+      118,
+      5
+    ],
+    [
+      6,
+      19,
+      18,
+      162
+    ]
+  ],
+  "n": 985,
+  "subsets": {
+    "labels_agree": {
+      "n": 262,
+      "macro_f1": 0.8114987213545795,
+      "weighted_f1": 0.850592621932272,
+      "accuracy": 0.851145038167939,
+      "per_class_recall": {
+        "affected_people": 0.6,
+        "infrastructure_damage": 0.8586956521739131,
+        "not_humanitarian": 0.8611111111111112,
+        "rescue_volunteering_donation": 0.8653846153846154
+      }
+    },
+    "no_train_duplicates": {
+      "n": 980,
+      "macro_f1": 0.7205495733586011,
+      "weighted_f1": 0.7923606168427791,
+      "accuracy": 0.7826530612244897,
+      "per_class_recall": {
+        "affected_people": 0.6666666666666666,
+        "infrastructure_damage": 0.7729549248747913,
+        "not_humanitarian": 0.8478260869565217,
+        "rescue_volunteering_donation": 0.7892156862745098
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\humanitarian\\lodo_humanitarian_california_wildfires\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

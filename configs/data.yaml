@@ -7,10 +7,22 @@ label_map_dir: data/processed/label_maps
 splits: [train, dev, test]          # official CrisisMMD splits (never reshuffle)
 seed: 42
 
+# Per-image annotations shipped with CrisisMMD (one TSV per event). The HF `label` field mixes the
+# text and image annotations (~30% of informative rows disagree; HF takes either at random), so the
+# image models are trained on the IMAGE annotation columns below. Split membership (train/dev/test)
+# still comes from the official HF files. See reports/label_audit.md.
+annotations:
+  dir: files_individual_events     # relative to raw_root
+  pattern: "*_final_data.tsv"
+hash_images: true                  # md5 per image -> dup_in_train flag for test/dev rows
+
 tasks:
   # Model 1: informative filter
   informative:
-    source: informative             # folder name under raw_root
+    source: informative             # folder name under raw_root (split membership)
+    label_column: image_info        # image annotation (not the HF text/image mix)
+    text_label_column: text_info    # kept only to report the text-image agreed subset
+    label_conf_column: image_info_conf   # annotator agreement 0.27-1.0 -> `label_conf`
     label_map:                      # raw label -> model label (identity here)
       informative: informative
       not_informative: not_informative
@@ -18,6 +30,9 @@ tasks:
   # Model 2A: humanitarian category (8 raw classes merged into 4)
   humanitarian:
     source: humanitarian
+    label_column: image_human
+    text_label_column: text_human
+    label_conf_column: image_human_conf
     require_informative: true       # keep only images labelled informative in the informative task
     label_map:
       affected_individuals: affected_people
@@ -32,6 +47,8 @@ tasks:
   # Model 2B: damage severity
   damage:
     source: damage
+    label_column: image_damage      # identical to the HF label (damage is image-only)
+    label_conf_column: image_damage_conf
     label_map:
       little_or_no_damage: little_or_no_damage
       mild_damage: mild_damage
@@ -49,3 +66,34 @@ lodo:
   holdout_events: [california_wildfires, mexico_earthquake, srilanka_floods, hurricane_maria]
   min_test_rows: 50              # skip combos whose held-out test set is smaller
   require_all_classes: true      # skip combos whose test set misses any class
+
+# Extra training data: MEDIC v1.0 (Alam et al. 2023, CC BY-NC-SA 4.0), downloaded from the QNL/Manara
+# mirror (MEDIC.tar.gz, md5 43775257f2a7b3c6481dad39879be2a4) and extracted to `root`.
+# python -m disasterlens.data.medic  -> data/processed/combined/<task>.csv (+ reports/medic_summary.md)
+# CrisisMMD dev/test stay the only selection/evaluation sets; MEDIC train+dev rows become extra
+# training rows (split "train"), MEDIC test rows get split "medic_test" (secondary benchmark only).
+medic:
+  root: data/external/medic
+  split_files: {train: MEDIC_train.tsv, dev: MEDIC_dev.tsv, test: MEDIC_test.tsv}
+  split_map: {train: train, dev: train, test: medic_test}
+  exclude_sources: [crisismmd]       # MEDIC's CrisisMMD copy: we already have it with image labels
+  near_dup_max_hamming: 4            # dHash (64-bit) distance to any CrisisMMD dev/test image -> drop
+  hash_workers: 4
+  out_dir: data/processed/combined
+  summary: reports/medic_summary.md
+  tasks:
+    informative:
+      label_column: informative
+      label_map: {informative: informative, not_informative: not_informative}
+    humanitarian:
+      label_column: humanitarian
+      require: {informative: [informative]}    # Model 2A sees only informative images
+      label_map:
+        affected_injured_or_dead_people: affected_people
+        infrastructure_and_utility_damage: infrastructure_damage
+        not_humanitarian: not_humanitarian
+        rescue_volunteering_or_donation_effort: rescue_volunteering_donation
+    damage:
+      label_column: damage_severity
+      require: {humanitarian: [infrastructure_and_utility_damage]}  # 2B = infrastructure severity
+      label_map: {little_or_none: little_or_no_damage, mild: mild_damage, severe: severe_damage}

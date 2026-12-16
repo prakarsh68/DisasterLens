@@ -1,0 +1,51 @@
+seed: 42
+image_root: data/raw/CrisisMMD
+models_dir: models
+reports_dir: reports/runs
+split_col: split
+train_split: train
+dev_split: dev
+img_size: 224
+batch_size: 32
+eval_batch_size: 64
+num_workers: 4
+amp: true
+device: cuda
+phase1:
+  epochs: 3
+  lr: 0.001
+phase2:
+  epochs: 12
+  lr_backbone: 2.0e-05
+  lr_head: 0.0002
+  weight_decay: 0.05
+  warmup_epochs: 1
+  layer_decay: 0.75
+scheduler: cosine
+label_smoothing: 0.1
+class_weighting: inverse_freq
+class_weight_cap: 10.0
+weighted_sampler: false
+early_stopping:
+  metric: dev_macro_f1
+  patience: 4
+grad_clip: 1.0
+task: damage
+csv: data/processed/damage.csv
+label_map: data/processed/label_maps/damage.json
+backbones:
+- vit_base_patch16_clip_224.openai
+default_backbone: vit_base_patch16_clip_224.openai
+selection:
+  metric: dev_macro_f1
+  tie_break:
+    recall_class: severe_damage
+augment:
+  hflip: false
+min_label_conf: 0.5
+ema:
+  enabled: true
+  decay: 0.998
+backbone: vit_base_patch16_clip_224.openai
+pretrained: true
+run_name: damage_clip_v1

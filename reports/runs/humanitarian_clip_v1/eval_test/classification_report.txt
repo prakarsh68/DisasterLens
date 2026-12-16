@@ -1,0 +1,12 @@
+macro-F1: 0.8312
+
+                              precision    recall  f1-score   support
+
+             affected_people     0.6814    0.7624    0.7196       101
+       infrastructure_damage     0.9004    0.8986    0.8995       493
+            not_humanitarian     0.8991    0.8882    0.8936       331
+rescue_volunteering_donation     0.8233    0.8008    0.8119       256
+
+                    accuracy                         0.8628      1181
+                   macro avg     0.8260    0.8375    0.8312      1181
+                weighted avg     0.8646    0.8628    0.8635      1181

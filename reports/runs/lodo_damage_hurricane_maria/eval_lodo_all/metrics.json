@@ -1,0 +1,71 @@
+{
+  "macro_f1": 0.5026855589717644,
+  "weighted_f1": 0.5972344896214183,
+  "accuracy": 0.5823665893271461,
+  "per_class": {
+    "little_or_no_damage": {
+      "precision": 0.30864197530864196,
+      "recall": 0.3125,
+      "f1": 0.3105590062111801,
+      "support": 80
+    },
+    "mild_damage": {
+      "precision": 0.4219512195121951,
+      "recall": 0.6336996336996337,
+      "f1": 0.5065885797950219,
+      "support": 273
+    },
+    "severe_damage": {
+      "precision": 0.8194070080862533,
+      "recall": 0.5972495088408645,
+      "f1": 0.6909090909090909,
+      "support": 509
+    }
+  },
+  "confusion_matrix": [
+    [
+      25,
+      48,
+      7
+    ],
+    [
+      40,
+      173,
+      60
+    ],
+    [
+      16,
+      189,
+      304
+    ]
+  ],
+  "n": 862,
+  "subsets": {
+    "labels_agree": {
+      "n": 862,
+      "macro_f1": 0.5026855589717644,
+      "weighted_f1": 0.5972344896214183,
+      "accuracy": 0.5823665893271461,
+      "per_class_recall": {
+        "little_or_no_damage": 0.3125,
+        "mild_damage": 0.6336996336996337,
+        "severe_damage": 0.5972495088408645
+      }
+    },
+    "no_train_duplicates": {
+      "n": 856,
+      "macro_f1": 0.5027635123071986,
+      "weighted_f1": 0.5967398080189774,
+      "accuracy": 0.5817757009345794,
+      "per_class_recall": {
+        "little_or_no_damage": 0.3125,
+        "mild_damage": 0.6383763837638377,
+        "severe_damage": 0.594059405940594
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\damage\\lodo_damage_hurricane_maria\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

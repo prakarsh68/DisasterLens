@@ -1,0 +1,23 @@
+# Which checkpoints the inference pipeline and API load (filled milestone by milestone).
+device: auto
+# Model 1 (M2): CLIP ViT-B/16, no-flip + EMA + label-conf>=0.5 (run informative_clip_v2_noflip_ema_conf).
+# dev macro-F1 0.8915, test macro-F1 0.8801 / acc 0.8802 (reports/backbone_comparison.csv)
+model1: models/informative/informative_clip_v2_noflip_ema_conf/best.pt
+# Model 2A (M3): CLIP ViT-B/16, Run-A recipe (run humanitarian_clip_v1). dev macro-F1 0.809,
+# test macro-F1 0.831 / acc 0.863, test recall(affected_people) 0.762
+model2a: models/humanitarian/humanitarian_clip_v1/best.pt
+# Model 2B (M3): CLIP ViT-B/16 + ordinal soft targets (run damage_clip_v3_soft). dev macro-F1 0.662 / acc 0.752;
+# test macro-F1 0.667 / acc 0.749, recall(severe) 0.883 (reports/pipeline_eval/summary.md)
+model2b: models/damage/damage_clip_v3_soft/best.pt
+informative_threshold: 0.49   # tuned on dev: recall(informative) 0.910, macro-F1 0.8919, acc 0.8923 (min_recall 0.9)
+gradcam: {enabled: true, targets: [model2a, model2b], max_side: 640}   # overlay longer side <= 640 px (null = input size)
+priority_config: configs/priority.yaml
+informative_label: informative  # Model 1 class whose probability is p_informative
+image_extensions: [.jpg, .jpeg, .png, .webp, .bmp, .gif]
+threshold_tuning: {min_recall: 0.90, step: 0.01}   # python -m disasterlens.pipeline.tune_threshold
+eval_out_dir: reports/pipeline_eval                # python -m disasterlens.pipeline.evaluate_pipeline
+# M5 FastAPI backend (uvicorn disasterlens.api.main:app --port 8000; config path via env DISASTERLENS_PIPELINE)
+api:
+  max_file_mb: 10                        # larger uploads -> 413
+  max_batch_files: 50                    # POST /predict/batch limit -> 413
+  cors_origins: ["http://localhost:8501", "http://127.0.0.1:8501"]   # Streamlit dashboard

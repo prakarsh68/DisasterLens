@@ -16,3 +16,22 @@ torchvision>=0.22,<1
 timm>=1.0,<2
 scikit-learn>=1.4,<2
 matplotlib>=3.8,<4
+
+# Baselines (M3)
+open_clip_torch>=3,<5     # CLIP zero-shot baseline
+
+# Inference pipeline (M4)
+grad-cam>=1.5,<2          # pytorch-grad-cam; pulls opencv-python-headless and ttach
+opencv-python-headless>=4.10,<5   # 5.x dropped the Haar face cascade used by the dashboard's blur
+scipy>=1.11               # Spearman rank correlation in pipeline evaluation (also a scikit-learn dep)
+
+# API (M5)
+fastapi>=0.110,<1
+uvicorn[standard]>=0.29,<1
+python-multipart>=0.0.9
+httpx>=0.27,<1            # FastAPI TestClient
+
+# Dashboard (M6)
+streamlit>=1.40,<2
+requests>=2.31,<3
+# dev-only, for scripts/take_screenshots.py: pip install playwright (drives installed Chrome/Edge)

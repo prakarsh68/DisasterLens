@@ -1,0 +1,23 @@
+{
+  "task": "informative",
+  "event": "hurricane_maria",
+  "run_name": "lodo_informative_hurricane_maria",
+  "n_train": 9639,
+  "seen_model": "informative_clip_v2_noflip_ema_conf",
+  "lodo_all_n": 4556,
+  "lodo_all_macro_f1": 0.8738,
+  "lodo_all_acc": 0.8738,
+  "lodo_all_recall_informative": 0.8844,
+  "lodo_all_recall_not_informative": 0.8637,
+  "lodo_official_n": 542,
+  "lodo_official_macro_f1": 0.8921,
+  "lodo_official_acc": 0.893,
+  "lodo_official_recall_informative": 0.9046,
+  "lodo_official_recall_not_informative": 0.8837,
+  "seen_official_n": 542,
+  "seen_official_macro_f1": 0.8784,
+  "seen_official_acc": 0.8801,
+  "seen_official_recall_informative": 0.8589,
+  "seen_official_recall_not_informative": 0.897,
+  "drop_macro_f1": -0.0137
+}

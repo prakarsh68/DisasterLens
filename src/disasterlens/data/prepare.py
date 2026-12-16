@@ -14,7 +14,9 @@ Outputs (git-ignored):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -45,13 +47,80 @@ def load_task(root: Path, source: str) -> pd.DataFrame:
     return pd.concat(frames, ignore_index=True)
 
 
+@lru_cache(maxsize=4)
+def _read_annotations(folder: str, pattern: str) -> pd.DataFrame:
+    """All per-event annotation TSVs, indexed by image_id (cached; do not mutate)."""
+    files = sorted(Path(folder).glob(pattern))
+    if not files:
+        raise FileNotFoundError(f"No annotation files {pattern!r} in {folder}")
+    ann = pd.concat([pd.read_csv(f, sep="\t", dtype=str) for f in files], ignore_index=True)
+    dup = ann["image_id"].duplicated()
+    if dup.any():
+        raise ValueError(f"Duplicate image_ids in annotations: {list(ann.loc[dup, 'image_id'][:5])}")
+    return ann.set_index("image_id")
+
+
+def load_annotations(root: Path, cfg: dict) -> pd.DataFrame | None:
+    """Per-image annotation table from `annotations` in the config, or None if not configured."""
+    acfg = cfg.get("annotations")
+    if not acfg:
+        return None
+    return _read_annotations(str(root / acfg["dir"]), acfg.get("pattern", "*.tsv"))
+
+
+def apply_label_source(df: pd.DataFrame, tcfg: dict, ann: pd.DataFrame | None) -> pd.DataFrame:
+    """Replace the HF `label` with `tcfg.label_column` from the annotations (if configured).
+
+    The HF label mixes text and image annotations; an image model must learn the image one.
+    Also adds `text_label_src` from `tcfg.text_label_column` for agreed-subset metrics.
+    Rows without an annotation get NaN (counted and dropped by the caller, never guessed).
+    """
+    out = df.copy()
+    col = tcfg.get("label_column")
+    if col:
+        if ann is None:
+            raise ValueError(f"label_column={col!r} needs an `annotations` section in the config")
+        out["hf_label"] = out["label"]
+        out["label"] = out["image_id"].astype(str).map(ann[col])
+    ccol = tcfg.get("label_conf_column")
+    out["label_conf"] = out["image_id"].astype(str).map(ann[ccol]).astype(float) \
+        if ccol and ann is not None else None
+    tcol = tcfg.get("text_label_column")
+    out["text_label_src"] = out["image_id"].astype(str).map(ann[tcol]) if tcol and ann is not None \
+        else None
+    return out
+
+
 def informative_ids(root: Path, cfg: dict) -> set[str]:
-    """image_ids labelled informative in the informative task (after label mapping)."""
+    """image_ids labelled informative in the informative task (same label source as that task)."""
     inf_cfg = cfg["tasks"]["informative"]
-    df = load_task(root, inf_cfg["source"])
-    df["label_norm"] = df["label"].map(normalize_label)
-    mapped = df["label_norm"].map(inf_cfg["label_map"])
+    df = apply_label_source(load_task(root, inf_cfg["source"]), inf_cfg, load_annotations(root, cfg))
+    mapped = df["label"].map(normalize_label).map(inf_cfg["label_map"])
     return set(df.loc[mapped == "informative", "image_id"].astype(str))
+
+
+def file_md5(path: str | Path) -> str:
+    """MD5 of a file's bytes (exact-duplicate detection)."""
+    return hashlib.md5(Path(path).read_bytes(), usedforsecurity=False).hexdigest()
+
+
+def flag_duplicates(df: pd.DataFrame) -> pd.DataFrame:
+    """Add `md5` and `dup_in_train` (non-train row whose exact file also appears in train)."""
+    out = df.copy()
+    out["md5"] = [file_md5(p) for p in out["image_path"]]
+    train_md5 = set(out.loc[out["split"] == "train", "md5"])
+    out["dup_in_train"] = (out["split"] != "train") & out["md5"].isin(train_md5)
+    return out
+
+
+def check_known(name: str, raw: pd.Series, label_map: dict) -> None:
+    """Raise if any non-null normalised label is missing from the config label_map."""
+    unknown = sorted(set(raw.dropna()) - set(label_map))
+    if unknown:
+        raise ValueError(
+            f"{name}: labels in the data that are not in configs/data.yaml label_map: {unknown}. "
+            "Check reports/data_profile.md and update the config (no silent dropping)."
+        )
 
 
 def is_readable(path: Path) -> bool:
@@ -73,17 +142,22 @@ def prepare_task(name: str, tcfg: dict, root: Path, cfg: dict, verify: bool) -> 
     if col is None:
         raise ValueError(f"{name}: no image path column found (columns: {list(df.columns)})")
 
+    df = apply_label_source(df, tcfg, load_annotations(root, cfg))
+    if tcfg.get("label_column"):
+        stats["label_source"] = tcfg["label_column"]
+        stats["missing_annotation"] = int(df["label"].isna().sum())
+        stats["relabelled_vs_hf"] = int((df["label"].notna()
+                                         & (df["label"].map(normalize_label)
+                                            != df["hf_label"].map(normalize_label))).sum())
+
     df["raw_label"] = df["label"].map(normalize_label)
     label_map = {normalize_label(k): v for k, v in tcfg["label_map"].items()}
-
-    unknown = sorted(set(df["raw_label"].dropna()) - set(label_map))
-    if unknown:
-        raise ValueError(
-            f"{name}: labels in the data that are not in configs/data.yaml label_map: {unknown}. "
-            "Check reports/data_profile.md and update the config (no silent dropping)."
-        )
-
+    check_known(name, df["raw_label"], label_map)
     df["label"] = df["raw_label"].map(label_map)
+    df["text_label"] = df["text_label_src"].map(normalize_label)
+    check_known(f"{name} (text labels)", df["text_label"], label_map)
+    df["text_label"] = df["text_label"].map(label_map)
+    df["labels_agree"] = df["text_label"].isna() | (df["text_label"] == df["label"])
     before = len(df)
     df = df.dropna(subset=["label"])
     stats["dropped_missing_label"] = before - len(df)
@@ -126,7 +200,13 @@ def prepare_task(name: str, tcfg: dict, root: Path, cfg: dict, verify: bool) -> 
     if "event_name" not in df.columns:
         df["event_name"] = "unknown"
 
-    out = df[["image_id", "image_path", "label", "label_id", "raw_label", "event_name", "split"]]
+    cols = ["image_id", "image_path", "label", "label_id", "raw_label", "event_name", "split",
+            "text_label", "labels_agree", "label_conf"]
+    out = df[cols]
+    if cfg.get("hash_images", False):
+        out = flag_duplicates(out)
+        stats["test_dup_in_train"] = int((out["dup_in_train"] & (out["split"] == "test")).sum())
+    stats["labels_agree_test"] = int(out.loc[out["split"] == "test", "labels_agree"].sum())
     stats["rows_clean"] = len(out)
     stats["label_map"] = {"labels": labels, "label_to_id": label_to_id}
     return out.reset_index(drop=True), stats

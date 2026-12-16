@@ -1,0 +1,23 @@
+{
+  "task": "informative",
+  "event": "srilanka_floods",
+  "run_name": "lodo_informative_srilanka_floods",
+  "n_train": 12197,
+  "seen_model": "informative_clip_v2_noflip_ema_conf",
+  "lodo_all_n": 1022,
+  "lodo_all_macro_f1": 0.8957,
+  "lodo_all_acc": 0.9188,
+  "lodo_all_recall_informative": 0.9087,
+  "lodo_all_recall_not_informative": 0.9221,
+  "lodo_official_n": 107,
+  "lodo_official_macro_f1": 0.9142,
+  "lodo_official_acc": 0.9439,
+  "lodo_official_recall_informative": 0.95,
+  "lodo_official_recall_not_informative": 0.9425,
+  "seen_official_n": 107,
+  "seen_official_macro_f1": 0.8981,
+  "seen_official_acc": 0.9346,
+  "seen_official_recall_informative": 0.9,
+  "seen_official_recall_not_informative": 0.9425,
+  "drop_macro_f1": -0.016
+}

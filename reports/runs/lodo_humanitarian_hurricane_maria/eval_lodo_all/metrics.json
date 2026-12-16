@@ -1,0 +1,88 @@
+{
+  "macro_f1": 0.8042268159473537,
+  "weighted_f1": 0.8742717080127177,
+  "accuracy": 0.8709099058718064,
+  "per_class": {
+    "affected_people": {
+      "precision": 0.5104166666666666,
+      "recall": 0.620253164556962,
+      "f1": 0.56,
+      "support": 158
+    },
+    "infrastructure_damage": {
+      "precision": 0.9402480270574972,
+      "recall": 0.9035752979414952,
+      "f1": 0.9215469613259668,
+      "support": 923
+    },
+    "not_humanitarian": {
+      "precision": 0.934402332361516,
+      "recall": 0.9015471167369902,
+      "f1": 0.917680744452398,
+      "support": 711
+    },
+    "rescue_volunteering_donation": {
+      "precision": 0.7939914163090128,
+      "recall": 0.8428246013667426,
+      "f1": 0.8176795580110497,
+      "support": 439
+    }
+  },
+  "confusion_matrix": [
+    [
+      98,
+      13,
+      2,
+      45
+    ],
+    [
+      44,
+      834,
+      19,
+      26
+    ],
+    [
+      24,
+      21,
+      641,
+      25
+    ],
+    [
+      26,
+      19,
+      24,
+      370
+    ]
+  ],
+  "n": 2231,
+  "subsets": {
+    "labels_agree": {
+      "n": 1072,
+      "macro_f1": 0.7849793293676511,
+      "weighted_f1": 0.9272530412023454,
+      "accuracy": 0.9188432835820896,
+      "per_class_recall": {
+        "affected_people": 0.7333333333333333,
+        "infrastructure_damage": 0.9398907103825137,
+        "not_humanitarian": 0.9331103678929766,
+        "rescue_volunteering_donation": 0.8840579710144928
+      }
+    },
+    "no_train_duplicates": {
+      "n": 2219,
+      "macro_f1": 0.8050884963161524,
+      "weighted_f1": 0.8746012914482135,
+      "accuracy": 0.8711131140153222,
+      "per_class_recall": {
+        "affected_people": 0.6282051282051282,
+        "infrastructure_damage": 0.9026258205689278,
+        "not_humanitarian": 0.9015471167369902,
+        "rescue_volunteering_donation": 0.8424657534246576
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\humanitarian\\lodo_humanitarian_hurricane_maria\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

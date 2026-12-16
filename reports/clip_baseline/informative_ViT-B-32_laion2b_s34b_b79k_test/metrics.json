@@ -1,0 +1,60 @@
+{
+  "macro_f1": 0.8323809512268471,
+  "weighted_f1": 0.8328817146461398,
+  "accuracy": 0.8341528833258829,
+  "per_class": {
+    "informative": {
+      "precision": 0.7963525835866262,
+      "recall": 0.9105125977410947,
+      "f1": 0.8496149169031212,
+      "support": 1151
+    },
+    "not_informative": {
+      "precision": 0.8881650380021715,
+      "recall": 0.7532228360957642,
+      "f1": 0.815146985550573,
+      "support": 1086
+    }
+  },
+  "confusion_matrix": [
+    [
+      1048,
+      103
+    ],
+    [
+      268,
+      818
+    ]
+  ],
+  "n": 2237,
+  "subsets": {
+    "labels_agree": {
+      "n": 1534,
+      "macro_f1": 0.8668898346101857,
+      "weighted_f1": 0.8825999787797105,
+      "accuracy": 0.8826597131681877,
+      "per_class_recall": {
+        "informative": 0.9135922330097087,
+        "not_informative": 0.8194444444444444
+      }
+    },
+    "no_train_duplicates": {
+      "n": 2180,
+      "macro_f1": 0.8278156551544279,
+      "weighted_f1": 0.8284116555905674,
+      "accuracy": 0.8298165137614679,
+      "per_class_recall": {
+        "informative": 0.9084444444444445,
+        "not_informative": 0.7459715639810427
+      }
+    }
+  },
+  "split": "test",
+  "task": "informative",
+  "model": "ViT-B-32_laion2b_s34b_b79k",
+  "n_prompts_per_class": [
+    20,
+    20
+  ],
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

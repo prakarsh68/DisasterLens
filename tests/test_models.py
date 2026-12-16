@@ -153,3 +153,111 @@ def test_head_init_gives_unbiased_start(backbone):
     model = factory.create_model(backbone, 2, pretrained=False).eval()
     head = factory.head_parameters(model)
     assert float(head[0].detach().std()) < 0.02 and float(head[1].detach().abs().max()) == 0.0
+
+
+def test_subset_metrics_uses_csv_flags():
+    import numpy as np
+
+    from disasterlens.models.evaluate import subset_metrics
+
+    rows = pd.DataFrame({"labels_agree": [True, True, False, False],
+                         "dup_in_train": [False, True, False, False]})
+    ev = {"y_true": np.array([0, 1, 0, 1]), "y_pred": np.array([0, 1, 1, 0])}
+    sub = subset_metrics(rows, ev, LABELS)
+    assert sub["labels_agree"]["n"] == 2 and sub["labels_agree"]["macro_f1"] == 1.0
+    assert sub["no_train_duplicates"]["n"] == 3
+    assert subset_metrics(pd.DataFrame(index=range(4)), ev, LABELS) == {}
+
+
+def test_probe_one_and_cache(tmp_path):
+    from disasterlens.models.probe import probe_one
+
+    csv, lm = _toy_task(tmp_path)
+    cfg = {"task": "toy", "csv": str(csv), "label_map": str(lm), "img_size": 64,
+           "image_root": str(tmp_path), "num_workers": 0, "eval_batch_size": 8}
+    cache = tmp_path / "cache"
+    row = probe_one("resnet18", cfg, torch.device("cpu"), cache, pretrained=False)
+    assert 0.0 <= row["probe_dev_macro_f1"] <= 1.0 and row["feat_dim"] == 512
+    assert len(list(cache.glob("*.npz"))) == 2
+    again = probe_one("resnet18", cfg, torch.device("cpu"), cache, pretrained=False)
+    assert again["extract_s"] == 0.0 and again["probe_dev_macro_f1"] == row["probe_dev_macro_f1"]
+
+
+def test_param_groups_layer_decay():
+    model = factory.create_model("vit_tiny_patch16_224", 2, pretrained=False)
+    groups = factory.param_groups(model, 2e-5, 2e-4, 0.05, layer_decay=0.75)
+    ids = [id(p) for g in groups for p in g["params"]]
+    assert len(ids) == len(set(ids)) == len(list(model.parameters()))  # every param exactly once
+    assert groups[-1]["lr"] == 2e-4
+    assert {id(p) for p in groups[-1]["params"]} == {id(p) for p in factory.head_parameters(model)}
+    backbone_lrs = [g["lr"] for g in groups[:-1]]
+    assert max(backbone_lrs) == pytest.approx(2e-5) and min(backbone_lrs) < 2e-5 * 0.1
+    assert any(g["weight_decay"] == 0.0 for g in groups[:-1])  # biases / norms
+
+
+
+def test_smoke_train_with_ema_and_augment_options(tmp_path):
+    csv, lm = _toy_task(tmp_path)
+    df = pd.read_csv(csv)
+    df["label_conf"] = [0.34 if i % 4 == 0 else 1.0 for i in range(len(df))]
+    df.to_csv(csv, index=False)
+    task = tmp_path / "task.yaml"
+    task.write_text(yaml.safe_dump({"task": "toy", "csv": str(csv), "label_map": str(lm),
+                                    "default_backbone": "resnet18", "min_label_conf": 0.5,
+                                    "augment": {"hflip": False, "policy": "trivial"},
+                                    "ema": {"enabled": True, "decay": 0.9}}))
+    cfg = resolve_config(_args(tmp_path, task))
+    cfg["run_name"] = "toy_ema"
+    res = run(cfg)
+    assert Path(res["checkpoint"]).exists()
+    assert res["metrics"]["n_train"] == 9  # 12 train rows, 3 with label_conf 0.34 dropped
+
+
+def test_vit_img_size_roundtrip(tmp_path):
+    model = factory.create_model("vit_tiny_patch16_224", 2, pretrained=False, img_size=96)
+    assert model(torch.randn(1, 3, 96, 96)).shape == (1, 2)
+    dc = factory.get_data_config(model, 96)
+    lm = {"labels": LABELS, "label_to_id": {k: i for i, k in enumerate(LABELS)}}
+    path = factory.save_checkpoint(tmp_path / "m.pt", model, "vit_tiny_patch16_224", lm, dc, {}, {})
+    loaded, ckpt = factory.load_checkpoint(path)
+    assert ckpt["img_size"] == 96 and loaded(torch.randn(1, 3, 96, 96)).shape == (1, 2)
+    # CNNs ignore img_size
+    assert factory.create_model("resnet18", 2, pretrained=False, img_size=96) is not None
+
+
+def test_smoke_train_with_soft_targets(tmp_path):
+    csv, lm = _toy_task(tmp_path)
+    df = pd.read_csv(csv)
+    df["label_conf"] = [0.7 if i % 3 == 0 else 1.0 for i in range(len(df))]
+    df.to_csv(csv, index=False)
+    labels = yaml.safe_load(Path(lm).read_text())["labels"]
+    base = {"task": "toy", "csv": str(csv), "label_map": str(lm), "default_backbone": "resnet18"}
+    task = tmp_path / "task.yaml"
+    task.write_text(yaml.safe_dump({**base, "soft_targets": {"order": labels, "min_conf": 0.5}}))
+    cfg = resolve_config(_args(tmp_path, task))
+    cfg["run_name"] = "toy_soft"
+    assert Path(run(cfg)["checkpoint"]).exists()
+
+    task.write_text(yaml.safe_dump({**base, "soft_targets": {"order": labels[::-1]}}))
+    with pytest.raises(ValueError, match="order"):
+        run(resolve_config(_args(tmp_path, task)))
+
+
+def test_warm_start_from_checkpoint(tmp_path):
+    csv, lm = _toy_task(tmp_path)
+    base = {"task": "toy", "csv": str(csv), "label_map": str(lm), "default_backbone": "resnet18"}
+    task = tmp_path / "task.yaml"
+    task.write_text(yaml.safe_dump(base))
+    cfg = resolve_config(_args(tmp_path, task))
+    cfg["run_name"] = "toy_pre"
+    pre = run(cfg)["checkpoint"]
+
+    task.write_text(yaml.safe_dump({**base, "init_checkpoint": pre, "phase1": {"epochs": 0}}))
+    cfg = resolve_config(_args(tmp_path, task))
+    cfg["run_name"] = "toy_ft"
+    res = run(cfg)
+    assert len(pd.read_csv(Path(res["run_dir"]) / "history.csv")) == 1  # phase 2 only
+
+    cfg = resolve_config(_args(tmp_path, task, backbone="efficientnet_b0"))
+    with pytest.raises(ValueError, match="init_checkpoint"):
+        run(cfg)

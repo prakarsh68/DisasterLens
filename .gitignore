@@ -42,3 +42,6 @@ env/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# one-off data investigation dumps (per-image tables, raw image grids with unblurred faces)
+/reports/sanity/

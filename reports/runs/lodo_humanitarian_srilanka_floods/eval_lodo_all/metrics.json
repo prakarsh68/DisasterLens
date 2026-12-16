@@ -1,0 +1,88 @@
+{
+  "macro_f1": 0.7763237281823578,
+  "weighted_f1": 0.7934642010108562,
+  "accuracy": 0.7896825396825397,
+  "per_class": {
+    "affected_people": {
+      "precision": 0.5921052631578947,
+      "recall": 0.8823529411764706,
+      "f1": 0.7086614173228346,
+      "support": 51
+    },
+    "infrastructure_damage": {
+      "precision": 0.8850574712643678,
+      "recall": 0.7623762376237624,
+      "f1": 0.8191489361702128,
+      "support": 101
+    },
+    "not_humanitarian": {
+      "precision": 0.9047619047619048,
+      "recall": 0.6129032258064516,
+      "f1": 0.7307692307692307,
+      "support": 31
+    },
+    "rescue_volunteering_donation": {
+      "precision": 0.8529411764705882,
+      "recall": 0.8405797101449275,
+      "f1": 0.8467153284671532,
+      "support": 69
+    }
+  },
+  "confusion_matrix": [
+    [
+      45,
+      4,
+      0,
+      2
+    ],
+    [
+      20,
+      77,
+      1,
+      3
+    ],
+    [
+      4,
+      3,
+      19,
+      5
+    ],
+    [
+      7,
+      3,
+      1,
+      58
+    ]
+  ],
+  "n": 252,
+  "subsets": {
+    "labels_agree": {
+      "n": 101,
+      "macro_f1": 0.7591627524581609,
+      "weighted_f1": 0.8347031246118392,
+      "accuracy": 0.8217821782178217,
+      "per_class_recall": {
+        "affected_people": 0.75,
+        "infrastructure_damage": 0.7894736842105263,
+        "not_humanitarian": 0.7777777777777778,
+        "rescue_volunteering_donation": 0.8571428571428571
+      }
+    },
+    "no_train_duplicates": {
+      "n": 252,
+      "macro_f1": 0.7763237281823578,
+      "weighted_f1": 0.7934642010108562,
+      "accuracy": 0.7896825396825397,
+      "per_class_recall": {
+        "affected_people": 0.8823529411764706,
+        "infrastructure_damage": 0.7623762376237624,
+        "not_humanitarian": 0.6129032258064516,
+        "rescue_volunteering_donation": 0.8405797101449275
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\humanitarian\\lodo_humanitarian_srilanka_floods\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

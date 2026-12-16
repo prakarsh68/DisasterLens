@@ -1,0 +1,5 @@
+task,train_data,n_train,n_dev,probe_dev_macro_f1,probe_dev_acc,best_C,dev_recall_informative,dev_recall_not_informative,dev_recall_affected_people,dev_recall_infrastructure_damage,dev_recall_not_humanitarian,dev_recall_rescue_volunteering_donation
+informative,crisismmd,13607,2237,0.8759,0.8762,0.01,0.8866,0.8649,,,,
+informative,crisismmd+medic,55552,2237,0.8695,0.8695,0.01,0.8247,0.918,,,,
+humanitarian,crisismmd,7043,1149,0.7821,0.8242,0.01,,,0.7356,0.8442,0.8669,0.7687
+humanitarian,crisismmd+medic,32598,1149,0.7559,0.8033,0.01,,,0.5747,0.7968,0.8964,0.7722

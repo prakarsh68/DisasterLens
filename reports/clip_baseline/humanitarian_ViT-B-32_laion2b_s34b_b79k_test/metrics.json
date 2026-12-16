@@ -1,0 +1,94 @@
+{
+  "macro_f1": 0.6933109895834079,
+  "weighted_f1": 0.7572283336579426,
+  "accuracy": 0.7375105842506351,
+  "per_class": {
+    "affected_people": {
+      "precision": 0.33189655172413796,
+      "recall": 0.7623762376237624,
+      "f1": 0.4624624624624625,
+      "support": 101
+    },
+    "infrastructure_damage": {
+      "precision": 0.9075425790754258,
+      "recall": 0.7565922920892495,
+      "f1": 0.8252212389380531,
+      "support": 493
+    },
+    "not_humanitarian": {
+      "precision": 0.875886524822695,
+      "recall": 0.7462235649546828,
+      "f1": 0.8058727569331158,
+      "support": 331
+    },
+    "rescue_volunteering_donation": {
+      "precision": 0.6796875,
+      "recall": 0.6796875,
+      "f1": 0.6796875,
+      "support": 256
+    }
+  },
+  "confusion_matrix": [
+    [
+      77,
+      2,
+      1,
+      21
+    ],
+    [
+      57,
+      373,
+      22,
+      41
+    ],
+    [
+      48,
+      16,
+      247,
+      20
+    ],
+    [
+      50,
+      20,
+      12,
+      174
+    ]
+  ],
+  "n": 1181,
+  "subsets": {
+    "labels_agree": {
+      "n": 497,
+      "macro_f1": 0.7054876483878336,
+      "weighted_f1": 0.837548694540544,
+      "accuracy": 0.806841046277666,
+      "per_class_recall": {
+        "affected_people": 0.8666666666666667,
+        "infrastructure_damage": 0.8444444444444444,
+        "not_humanitarian": 0.8345864661654135,
+        "rescue_volunteering_donation": 0.7142857142857143
+      }
+    },
+    "no_train_duplicates": {
+      "n": 1160,
+      "macro_f1": 0.6941942298486222,
+      "weighted_f1": 0.757019806668025,
+      "accuracy": 0.7379310344827587,
+      "per_class_recall": {
+        "affected_people": 0.76,
+        "infrastructure_damage": 0.7583333333333333,
+        "not_humanitarian": 0.746177370030581,
+        "rescue_volunteering_donation": 0.6798418972332015
+      }
+    }
+  },
+  "split": "test",
+  "task": "humanitarian",
+  "model": "ViT-B-32_laion2b_s34b_b79k",
+  "n_prompts_per_class": [
+    16,
+    16,
+    16,
+    16
+  ],
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

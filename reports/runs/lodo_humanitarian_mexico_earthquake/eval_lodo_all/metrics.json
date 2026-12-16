@@ -1,0 +1,88 @@
+{
+  "macro_f1": 0.7162985762140233,
+  "weighted_f1": 0.7236587931703818,
+  "accuracy": 0.7217598097502973,
+  "per_class": {
+    "affected_people": {
+      "precision": 0.5343511450381679,
+      "recall": 0.8641975308641975,
+      "f1": 0.660377358490566,
+      "support": 81
+    },
+    "infrastructure_damage": {
+      "precision": 0.5906432748538012,
+      "recall": 0.9619047619047619,
+      "f1": 0.7318840579710145,
+      "support": 210
+    },
+    "not_humanitarian": {
+      "precision": 0.9285714285714286,
+      "recall": 0.625,
+      "f1": 0.7471264367816092,
+      "support": 104
+    },
+    "rescue_volunteering_donation": {
+      "precision": 0.9060402684563759,
+      "recall": 0.6053811659192825,
+      "f1": 0.7258064516129032,
+      "support": 446
+    }
+  },
+  "confusion_matrix": [
+    [
+      70,
+      5,
+      0,
+      6
+    ],
+    [
+      3,
+      202,
+      1,
+      4
+    ],
+    [
+      11,
+      10,
+      65,
+      18
+    ],
+    [
+      47,
+      125,
+      4,
+      270
+    ]
+  ],
+  "n": 841,
+  "subsets": {
+    "labels_agree": {
+      "n": 296,
+      "macro_f1": 0.7805534675241516,
+      "weighted_f1": 0.8306993717417169,
+      "accuracy": 0.8209459459459459,
+      "per_class_recall": {
+        "affected_people": 0.9565217391304348,
+        "infrastructure_damage": 0.926829268292683,
+        "not_humanitarian": 0.7272727272727273,
+        "rescue_volunteering_donation": 0.8132530120481928
+      }
+    },
+    "no_train_duplicates": {
+      "n": 830,
+      "macro_f1": 0.7152076270702782,
+      "weighted_f1": 0.7230804168238596,
+      "accuracy": 0.7204819277108434,
+      "per_class_recall": {
+        "affected_people": 0.8641975308641975,
+        "infrastructure_damage": 0.9601990049751243,
+        "not_humanitarian": 0.625,
+        "rescue_volunteering_donation": 0.6081081081081081
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\humanitarian\\lodo_humanitarian_mexico_earthquake\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

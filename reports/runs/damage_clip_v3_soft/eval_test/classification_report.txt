@@ -1,0 +1,11 @@
+macro-F1: 0.6673
+
+                     precision    recall  f1-score   support
+
+little_or_no_damage     0.7143    0.5634    0.6299        71
+        mild_damage     0.5478    0.5000    0.5228       126
+      severe_damage     0.8184    0.8825    0.8493       332
+
+           accuracy                         0.7486       529
+          macro avg     0.6935    0.6486    0.6673       529
+       weighted avg     0.7400    0.7486    0.7421       529

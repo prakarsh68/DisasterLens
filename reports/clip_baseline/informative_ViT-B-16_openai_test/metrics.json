@@ -1,0 +1,60 @@
+{
+  "macro_f1": 0.8147277800173336,
+  "weighted_f1": 0.8154497397052781,
+  "accuracy": 0.8180599016540009,
+  "per_class": {
+    "informative": {
+      "precision": 0.7683982683982684,
+      "recall": 0.9252823631624674,
+      "f1": 0.8395743003547497,
+      "support": 1151
+    },
+    "not_informative": {
+      "precision": 0.8989424206815512,
+      "recall": 0.7044198895027625,
+      "f1": 0.7898812596799174,
+      "support": 1086
+    }
+  },
+  "confusion_matrix": [
+    [
+      1065,
+      86
+    ],
+    [
+      321,
+      765
+    ]
+  ],
+  "n": 2237,
+  "subsets": {
+    "labels_agree": {
+      "n": 1534,
+      "macro_f1": 0.8584448528256841,
+      "weighted_f1": 0.8762275243385349,
+      "accuracy": 0.877444589308996,
+      "per_class_recall": {
+        "informative": 0.9262135922330097,
+        "not_informative": 0.7777777777777778
+      }
+    },
+    "no_train_duplicates": {
+      "n": 2180,
+      "macro_f1": 0.810018279526501,
+      "weighted_f1": 0.8108745644462348,
+      "accuracy": 0.8137614678899082,
+      "per_class_recall": {
+        "informative": 0.9244444444444444,
+        "not_informative": 0.6957345971563981
+      }
+    }
+  },
+  "split": "test",
+  "task": "informative",
+  "model": "ViT-B-16_openai",
+  "n_prompts_per_class": [
+    20,
+    20
+  ],
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

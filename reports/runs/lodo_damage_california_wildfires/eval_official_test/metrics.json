@@ -1,0 +1,71 @@
+{
+  "macro_f1": 0.39746031746031746,
+  "weighted_f1": 0.8358620689655172,
+  "accuracy": 0.8160919540229885,
+  "per_class": {
+    "little_or_no_damage": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "support": 2
+    },
+    "mild_damage": {
+      "precision": 0.21428571428571427,
+      "recall": 0.42857142857142855,
+      "f1": 0.2857142857142857,
+      "support": 7
+    },
+    "severe_damage": {
+      "precision": 0.9444444444444444,
+      "recall": 0.8717948717948718,
+      "f1": 0.9066666666666666,
+      "support": 78
+    }
+  },
+  "confusion_matrix": [
+    [
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      3,
+      4
+    ],
+    [
+      1,
+      9,
+      68
+    ]
+  ],
+  "n": 87,
+  "subsets": {
+    "labels_agree": {
+      "n": 87,
+      "macro_f1": 0.39746031746031746,
+      "weighted_f1": 0.8358620689655172,
+      "accuracy": 0.8160919540229885,
+      "per_class_recall": {
+        "little_or_no_damage": 0.0,
+        "mild_damage": 0.42857142857142855,
+        "severe_damage": 0.8717948717948718
+      }
+    },
+    "no_train_duplicates": {
+      "n": 86,
+      "macro_f1": 0.397039897039897,
+      "weighted_f1": 0.833909490886235,
+      "accuracy": 0.813953488372093,
+      "per_class_recall": {
+        "little_or_no_damage": 0.0,
+        "mild_damage": 0.42857142857142855,
+        "severe_damage": 0.8701298701298701
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\damage\\lodo_damage_california_wildfires\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}

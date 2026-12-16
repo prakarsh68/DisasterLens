@@ -1,0 +1,56 @@
+{
+  "macro_f1": 0.8956787595480634,
+  "weighted_f1": 0.9205642260832363,
+  "accuracy": 0.9187866927592955,
+  "per_class": {
+    "informative": {
+      "precision": 0.7923875432525952,
+      "recall": 0.9087301587301587,
+      "f1": 0.8465804066543438,
+      "support": 252
+    },
+    "not_informative": {
+      "precision": 0.9686221009549796,
+      "recall": 0.922077922077922,
+      "f1": 0.9447771124417831,
+      "support": 770
+    }
+  },
+  "confusion_matrix": [
+    [
+      229,
+      23
+    ],
+    [
+      60,
+      710
+    ]
+  ],
+  "n": 1022,
+  "subsets": {
+    "labels_agree": {
+      "n": 861,
+      "macro_f1": 0.9394407780181397,
+      "weighted_f1": 0.9525435173855104,
+      "accuracy": 0.9523809523809523,
+      "per_class_recall": {
+        "informative": 0.9213973799126638,
+        "not_informative": 0.9636075949367089
+      }
+    },
+    "no_train_duplicates": {
+      "n": 1013,
+      "macro_f1": 0.8962380581204781,
+      "weighted_f1": 0.9207814007304254,
+      "accuracy": 0.9190523198420533,
+      "per_class_recall": {
+        "informative": 0.9083665338645418,
+        "not_informative": 0.9225721784776902
+      }
+    }
+  },
+  "split": "test",
+  "tta": false,
+  "checkpoint": "models\\informative\\lodo_informative_srilanka_floods\\best.pt",
+  "git_commit": "5a3fc6437ad9342f3367c5c95a60b4de3767e45d-dirty"
+}
